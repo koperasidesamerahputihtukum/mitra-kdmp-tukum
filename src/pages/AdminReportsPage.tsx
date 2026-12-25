@@ -109,6 +109,7 @@ export function AdminReportsPage() {
     const detail = filteredItems.map(item => { const sale = saleById.get(item.sale_id); return [sale?.sale_date.slice(0,10) ?? '-',sale?.invoice_number ?? '-',productName(item.product_id),partnerName(item.partner_id),number.format(item.quantity),money.format(Number(item.subtotal)),money.format(Number(item.base_price)*Number(item.quantity)),money.format(Number(item.margin_amount)*Number(item.quantity))]; });
     const partnersData = partnerRows.map(row => [row.partner.business_name,number.format(row.units),money.format(row.sales),money.format(row.earned),money.format(row.paid),money.format(row.remaining)]);
     const stockData = stockRows.map(row => [row.product.product_name,partnerName(row.product.partner_id),number.format(row.accepted),number.format(row.sold),number.format(row.available)]);
+    const paymentData = filteredPayments.map(payment => [payment.payment_date.slice(0,10),payment.payment_number,partnerName(payment.partner_id),payment.payment_method ?? '—',payment.status === 'approved' ? 'Disahkan' : payment.status === 'pending' ? 'Menunggu' : 'Ditolak',money.format(Number(payment.total_amount || 0))]);
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Laporan KDMP Tukum</title><style>
       @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#24352d;margin:0}
       header{border-bottom:4px solid #174a35;padding:0 0 12px;margin-bottom:16px}h1{font-size:23px;color:#174a35;margin:0 0 5px}header p{margin:3px 0;color:#52645a}
@@ -118,6 +119,7 @@ export function AdminReportsPage() {
       <div class="cards">${[['Nilai Penjualan',money.format(totals.sales)],['Hak Pendapatan Mitra',money.format(totals.partnerIncome)],['Margin Koperasi',money.format(totals.margin)],['Pembayaran Disahkan',money.format(totals.paid)],['Unit Terjual',number.format(totals.units)]].map(([a,b]) => `<div class="card"><span>${a}</span><strong>${b}</strong></div>`).join('')}</div>
       ${table('Rekap per Mitra',['Mitra','Unit','Penjualan','Hak Mitra','Dibayar','Selisih Periode'],partnersData)}
       ${table('Rincian Penjualan',['Tanggal','Invoice','Produk','Mitra','Qty','Nilai Jual','Hak Mitra','Margin'],detail)}
+      ${table('Riwayat Pembayaran Mitra',['Tanggal','Nomor Pembayaran','Mitra','Metode','Status','Nominal'],paymentData)}
       ${table('Posisi Stok Saat Ini',['Produk','Mitra','Diterima','Terjual','Tersedia'],stockData)}
       <p class="note">Catatan: Selisih periode adalah hak mitra dari penjualan periode terpilih dikurangi pembayaran disahkan pada periode yang sama. Posisi stok menunjukkan kondisi saat ini.</p>
       <script>window.onload=()=>window.print();</script></body></html>`;
