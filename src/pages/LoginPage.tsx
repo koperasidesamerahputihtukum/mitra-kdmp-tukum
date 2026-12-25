@@ -120,7 +120,9 @@ export function LoginPage({
           password,
         });
         if (error || !data.user) {
-          setFormError(mapAuthErrorMessage(error?.message ?? 'Pendaftaran gagal diproses.'));
+          const authMessage = error?.message ?? 'Akun tidak berhasil dibuat.';
+          console.error('Supabase signUp gagal:', authMessage);
+          setFormError(`Pendaftaran gagal: ${authMessage}`);
           return;
         }
         if (!data.session) {
