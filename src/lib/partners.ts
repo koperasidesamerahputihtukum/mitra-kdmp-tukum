@@ -13,6 +13,7 @@ export const PARTNER_STATUS_LABELS: Record<PartnerStatus, string> = {
   pending: 'Pending',
   active: 'Aktif',
   rejected: 'Ditolak',
+  inactive: 'Nonaktif',
 };
 
 function normalizeOptional(value: string): string | null {
@@ -55,7 +56,7 @@ function mapPartnerError(
 }
 
 const PARTNER_SELECT_COLUMNS =
-  'id, user_id, business_name, owner_name, email, phone, address, business_type, status, rejection_reason, created_at, updated_at';
+  'id, user_id, business_name, owner_name, email, phone, address, business_type, status, rejection_reason, status_reason, created_at, updated_at';
 
 export async function fetchPartners(): Promise<PartnerResult<UmkmPartner[]>> {
   if (!supabase) {
@@ -190,9 +191,17 @@ export async function updatePartnerStatus(
     };
   }
 
+  if (status === 'inactive' && !trimmedReason) {
+    return {
+      ok: false,
+      message: 'Alasan penonaktifan wajib diisi.',
+    };
+  }
+
   const payload = {
     status,
     rejection_reason: status === 'rejected' ? trimmedReason : null,
+    status_reason: status === 'inactive' ? trimmedReason : null,
     updated_at: new Date().toISOString(),
   };
 
