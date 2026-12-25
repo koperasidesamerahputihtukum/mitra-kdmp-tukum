@@ -34,6 +34,12 @@ export function LoginPage({
   onClearExternalError,
 }: LoginPageProps) {
   const [role, setRole] = useState<UserRole>('admin_kdmp');
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [businessName, setBusinessName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [businessType, setBusinessType] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -80,6 +86,18 @@ export function LoginPage({
       hasError = true;
     }
 
+    if (mode === 'register') {
+      if (!businessName.trim() || !ownerName.trim()) {
+        setFormError('Nama usaha dan nama pemilik wajib diisi.');
+        return;
+      }
+      if (password.length < 8) {
+        setPasswordError('Password minimal 8 karakter untuk akun baru.');
+        setFormError('Gunakan password minimal 8 karakter.');
+        return;
+      }
+    }
+
     if (hasError) {
       setFormError('Periksa kembali email dan password yang Anda masukkan.');
       return;
@@ -96,24 +114,57 @@ export function LoginPage({
     setIsSubmitting(true);
 
     try {
+      if (mode === 'register') {
+        const { data, error } = await supabase.auth.signUp({
+          email: trimmedEmail.toLowerCase(),
+          password,
+        });
+        if (error || !data.user) {
+          setFormError(mapAuthErrorMessage(error?.message ?? 'Pendaftaran gagal diproses.'));
+          return;
+        }
+        if (!data.session) {
+          setFormError('Pendaftaran akun belum selesai. Pastikan konfirmasi email dinonaktifkan pada Supabase Authentication.');
+          return;
+        }
+        const { error: registrationError } = await supabase.rpc('register_umkm_partner', {
+          p_business_name: businessName.trim(),
+          p_owner_name: ownerName.trim(),
+          p_email: trimmedEmail.toLowerCase(),
+          p_phone: phone.trim() || null,
+          p_address: address.trim() || null,
+          p_business_type: businessType.trim() || null,
+        });
+        if (registrationError) {
+          await safeSignOut();
+          setFormError(registrationError.message.includes('sudah terdaftar')
+            ? 'Akun ini sudah terdaftar. Silakan masuk melalui menu Mitra UMKM.'
+            : 'Akun berhasil dibuat, tetapi data pendaftaran belum tersimpan. Hubungi Admin KDMP untuk bantuan.');
+          return;
+        }
+        const verification = await verifyUserRole(data.user.id, data.user.email ?? trimmedEmail, 'mitra_umkm');
+        if (!verification.ok) {
+          await safeSignOut();
+          setFormError(verification.message);
+          return;
+        }
+        setPassword('');
+        setShowPassword(false);
+        onLoginSuccess(verification.user);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email: trimmedEmail,
         password,
       });
 
       if (error || !data.user) {
-        setFormError(
-          mapAuthErrorMessage(error?.message ?? 'Login gagal diproses.')
-        );
+        setFormError(mapAuthErrorMessage(error?.message ?? 'Login gagal diproses.'));
         return;
       }
 
-      const verification = await verifyUserRole(
-        data.user.id,
-        data.user.email ?? trimmedEmail,
-        role
-      );
-
+      const verification = await verifyUserRole(data.user.id, data.user.email ?? trimmedEmail, role);
       if (!verification.ok) {
         await safeSignOut();
         setPassword('');
@@ -200,17 +251,16 @@ export function LoginPage({
           </div>
 
           <header className="login-card-header">
-            <p className="login-card-kicker">Masuk ke Akun</p>
+            <p className="login-card-kicker">{mode === 'register' ? 'Pendaftaran Mitra' : 'Masuk ke Akun'}</p>
             <h2 id="login-heading" className="login-card-title">
-              {APP_INFO.name}
+              {mode === 'register' ? 'Daftar Mitra UMKM' : APP_INFO.name}
             </h2>
             <p className="login-card-subtitle">
-              Pilih identitas akun Anda lalu masukkan email dan password yang
-              terdaftar.
+              {mode === 'register' ? 'Isi data usaha dan buat akun untuk bergabung sebagai mitra.' : 'Pilih identitas akun Anda lalu masukkan email dan password yang terdaftar.'}
             </p>
           </header>
 
-          <span id="role-group-label" className="role-selector-label">
+          {mode === 'login' && <><span id="role-group-label" className="role-selector-label">
             Identitas Pengguna
           </span>
           <div
@@ -245,7 +295,7 @@ export function LoginPage({
               Mitra UMKM
             </button>
           </div>
-          <p className="role-helper">{ROLE_DESCRIPTIONS[role]}</p>
+          <p className="role-helper">{ROLE_DESCRIPTIONS[role]}</p></>}
 
           {displayedError && (
             <div className="login-alert" role="alert">
@@ -270,6 +320,13 @@ export function LoginPage({
           )}
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
+            {mode === 'register' && <>
+              <div className="form-field"><label htmlFor="business-name" className="form-label">Nama Usaha *</label><input id="business-name" className="form-input" value={businessName} onChange={e => setBusinessName(e.target.value)} placeholder="Nama usaha / UMKM" disabled={isSubmitting} required /></div>
+              <div className="form-field"><label htmlFor="owner-name" className="form-label">Nama Pemilik *</label><input id="owner-name" className="form-input" value={ownerName} onChange={e => setOwnerName(e.target.value)} placeholder="Nama lengkap pemilik" disabled={isSubmitting} required /></div>
+              <div className="form-field"><label htmlFor="phone" className="form-label">Nomor WhatsApp</label><input id="phone" className="form-input" value={phone} onChange={e => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" disabled={isSubmitting} /></div>
+              <div className="form-field"><label htmlFor="business-type" className="form-label">Jenis Usaha</label><input id="business-type" className="form-input" value={businessType} onChange={e => setBusinessType(e.target.value)} placeholder="Contoh: Makanan, Kerajinan" disabled={isSubmitting} /></div>
+              <div className="form-field"><label htmlFor="address" className="form-label">Alamat Usaha</label><input id="address" className="form-input" value={address} onChange={e => setAddress(e.target.value)} placeholder="Alamat usaha" disabled={isSubmitting} /></div>
+            </>}
             <div className="form-field">
               <label htmlFor="login-email" className="form-label">
                 Email
@@ -313,7 +370,7 @@ export function LoginPage({
                   id="login-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   placeholder="Masukkan password Anda"
                   value={password}
                   onChange={(event) => {
@@ -361,16 +418,15 @@ export function LoginPage({
               className="login-submit-btn"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Memverifikasi...' : 'Masuk'}
+              {isSubmitting ? (mode === 'register' ? 'Mendaftarkan...' : 'Memverifikasi...') : (mode === 'register' ? 'Daftar Mitra' : 'Masuk')}
             </button>
           </form>
 
           <hr className="login-divider" />
 
           <p className="login-note">
-            <strong>Tidak tersedia pendaftaran mandiri.</strong> Akun Admin KDMP
-            dibuat secara khusus dan akun Mitra UMKM didaftarkan oleh pengelola
-            koperasi.
+            {mode === 'register' ? 'Setelah mendaftar, akun dapat langsung digunakan untuk login. Dashboard mitra akan terbuka setelah disetujui Admin KDMP.' : <>Belum memiliki akun mitra? <button type="button" className="login-text-button" onClick={() => { setMode('register'); setRole('mitra_umkm'); clearErrors(); }}>Daftar Mitra UMKM</button></>}
+            {mode === 'register' && <> Sudah punya akun? <button type="button" className="login-text-button" onClick={() => { setMode('login'); clearErrors(); }}>Masuk di sini</button></>}
           </p>
         </section>
       </main>
