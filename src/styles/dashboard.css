@@ -939,30 +939,96 @@
 .pa-partner{color:#8b6b27}
 
 
-/* Filter periode ringkasan dashboard admin */
-.dashboard-period-filter { gap: 0; }
-.dashboard-period-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Elegant segmented period selector for admin dashboard */
+.dashboard-period-filter {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(177, 139, 70, .22);
+  border-radius: 18px;
+  background: linear-gradient(115deg, #fffdf8 0%, #fff 58%, #fbf5e9 100%);
+}
+.dashboard-period-filter::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, #8f1d2c, #c9a45d);
+}
+.dashboard-period-filter .dashboard-panel-header { padding-bottom: 10px; }
+.dashboard-period-filter .dashboard-panel-title { letter-spacing: -.02em; }
+.dashboard-period-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgba(151, 112, 47, .18);
+  border-radius: 999px;
+  background: #f6f1e7;
+  box-shadow: inset 0 1px 2px rgba(70, 42, 20, .04);
+}
 .dashboard-period-tab {
-  min-height: 38px; padding: 0 14px; border: 1px solid var(--color-border);
-  border-radius: 999px; background: var(--color-surface); color: var(--color-text-secondary);
-  font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer;
-  transition: background .16s ease, border-color .16s ease, color .16s ease;
+  min-height: 36px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #746b60;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-.dashboard-period-tab:hover { border-color: var(--color-accent-gold); }
+.dashboard-period-tab:hover { color: #7f1d2d; background: rgba(255,255,255,.7); }
 .dashboard-period-tab.is-active {
-  border-color: var(--color-primary); background: var(--color-primary-soft);
-  color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-accent-gold-border);
+  color: #fffaf0;
+  background: linear-gradient(135deg, #741b2a 0%, #a52a3b 100%);
+  box-shadow: 0 3px 9px rgba(116, 27, 42, .2), inset 0 1px 0 rgba(255,255,255,.16);
 }
-.dashboard-period-custom { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
-.dashboard-period-custom label { display: flex; flex-direction: column; gap: 6px; color: var(--color-text-secondary); font-size: 12px; font-weight: 650; }
+.dashboard-period-tab:focus-visible {
+  outline: 2px solid #c5a15a;
+  outline-offset: 3px;
+}
+.dashboard-period-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border: 1px solid rgba(177, 139, 70, .2);
+  border-radius: 13px;
+  background: rgba(255,255,255,.72);
+}
+.dashboard-period-custom label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #766b5d;
+  font-size: 12px;
+  font-weight: 650;
+}
 .dashboard-period-custom input {
-  min-height: 38px; padding: 7px 10px; border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text);
-  font: inherit; font-weight: 400;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid #e4d8c3;
+  border-radius: 9px;
+  background: #fff;
+  color: #382d29;
+  font: inherit;
+  font-weight: 400;
 }
 @media (max-width: 600px) {
-  .dashboard-period-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-period-tab { padding: 0 8px; white-space: nowrap; }
+  .dashboard-period-tabs {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 15px;
+  }
+  .dashboard-period-tab { flex: 1 1 auto; padding: 0 12px; }
   .dashboard-period-custom { display: grid; grid-template-columns: 1fr; }
   .dashboard-period-custom label, .dashboard-period-custom input { width: 100%; }
 }
