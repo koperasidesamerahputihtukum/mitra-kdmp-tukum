@@ -23,6 +23,7 @@ import { AdminIncomePage } from './AdminIncomePage';
 import { AdminPaymentsPage } from './AdminPaymentsPage';
 import { AdminReportsPage } from './AdminReportsPage';
 import { ProductApplicationsPage } from './ProductApplicationsPage';
+import { AdminProfilePage } from './AdminProfilePage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -478,6 +479,8 @@ export function AdminDashboardPage({
             <AdminPaymentsPage />
           ) : activeMenu === 'laporan' ? (
             <AdminReportsPage />
+          ) : activeMenu === 'profil_admin' ? (
+            <AdminProfilePage />
           ) : null}
         </main>
       </div>
