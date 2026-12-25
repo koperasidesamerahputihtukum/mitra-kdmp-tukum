@@ -42,6 +42,7 @@ DROP POLICY IF EXISTS product_applications_partner_insert ON public.product_appl
 CREATE POLICY product_applications_partner_insert ON public.product_applications
 FOR INSERT TO authenticated WITH CHECK (
   status = 'submitted'
+  AND admin_notes IS NULL AND survey_notes IS NULL AND reviewed_by IS NULL
   AND EXISTS (SELECT 1 FROM public.umkm_partners p WHERE p.id = partner_id AND p.user_id = auth.uid() AND p.status = 'active')
 );
 
