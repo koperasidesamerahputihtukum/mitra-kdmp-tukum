@@ -54,7 +54,7 @@ function dateKey(value: unknown): string | null {
 }
 
 /** Dashboard memakai tabel operasional yang sama dengan menu Penjualan dan Persediaan Stok. */
-export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummary> {
+export async function fetchAdminDashboardSummary(startDate?: string, endDate?: string): Promise<AdminDashboardSummary> {
   const empty = createEmptyDashboardSummary();
   if (!supabase) return createEmptyDashboardSummary('Koneksi Supabase belum tersedia. Ringkasan belum dapat dimuat.');
 
@@ -92,6 +92,8 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
   for (const item of items) {
     const sale = salesById.get(str(item.sale_id));
     if (sale?.status !== 'completed') continue;
+    const saleDateKey = dateKey(str(sale.sale_date));
+    if ((startDate && (!saleDateKey || saleDateKey < startDate)) || (endDate && (!saleDateKey || saleDateKey > endDate))) continue;
     const quantity = num(item.quantity);
     const partnerIncome = num(item.base_price) * quantity;
     const margin = num(item.margin_amount) * quantity;
