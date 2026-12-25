@@ -23,6 +23,7 @@ import { AdminSalesPage } from './AdminSalesPage';
 import { AdminIncomePage } from './AdminIncomePage';
 import { AdminPaymentsPage } from './AdminPaymentsPage';
 import { AdminReportsPage } from './AdminReportsPage';
+import { ProductApplicationsPage } from './ProductApplicationsPage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -43,6 +44,10 @@ const MODULE_DESCRIPTIONS: Record<
   Exclude<AdminMenuKey, 'dashboard' | 'mitra'>,
   { stage: string; description: string }
 > = {
+  pengajuan_produk: {
+    stage: 'Tahap 6',
+    description: 'Modul untuk menerima, meninjau, menyurvei, dan memutuskan pengajuan produk dari mitra UMKM.',
+  },
   produk: {
     stage: 'Tahap 6',
     description:
@@ -505,6 +510,8 @@ export function AdminDashboardPage({
             </>
           ) : activeMenu === 'mitra' ? (
             <AdminPartnersPage user={user} />
+          ) : activeMenu === 'pengajuan_produk' ? (
+            <ProductApplicationsPage adminMode />
           ) : activeMenu === 'produk' ? (
             <AdminProductsPage userRole={user.role} />
           ) : activeMenu === 'stok' || activeMenu === 'penerimaan' ? (
