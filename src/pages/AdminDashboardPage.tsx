@@ -21,6 +21,7 @@ import { AdminProductsPage } from './AdminProductsPage';
 import { AdminStockPage } from './AdminStockPage';
 import { AdminSalesPage } from './AdminSalesPage';
 import { AdminIncomePage } from './AdminIncomePage';
+import { AdminPaymentsPage } from './AdminPaymentsPage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -511,6 +512,8 @@ export function AdminDashboardPage({
             <AdminSalesPage />
           ) : activeMenu === 'pendapatan' ? (
             <AdminIncomePage />
+          ) : activeMenu === 'pembayaran' ? (
+            <AdminPaymentsPage />
           ) : (
             <section className="module-placeholder-card">
               <p className="module-placeholder-kicker">
