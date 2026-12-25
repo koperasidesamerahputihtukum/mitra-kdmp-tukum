@@ -17,7 +17,8 @@ export type AdminMenuKey =
   | 'penjualan'
   | 'pendapatan'
   | 'pembayaran'
-  | 'laporan';
+  | 'laporan'
+  | 'profil_admin';
 
 export type MitraMenuKey =
   | 'profil'
