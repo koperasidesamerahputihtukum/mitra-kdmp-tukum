@@ -119,6 +119,17 @@ export default function App() {
     );
   }
 
+  if (user.partnerStatus !== 'active') {
+    const isPending = user.partnerStatus === 'pending';
+    const isRejected = user.partnerStatus === 'rejected';
+    return (
+      <main className="session-page">
+        <header className="session-topbar"><div className="session-topbar-inner"><strong>KDMP Tukum · Portal Mitra UMKM</strong><button className="session-logout-btn" onClick={handleLogout} disabled={isLoggingOut}>{isLoggingOut ? 'Keluar...' : 'Keluar'}</button></div></header>
+        <section className="session-main"><div className="session-card"><div className="session-icon-box">✓</div><h1 className="session-title">{isPending ? 'Pendaftaran sedang ditinjau' : isRejected ? 'Pendaftaran belum disetujui' : 'Akun belum aktif'}</h1><p className="session-desc">{isPending ? 'Akun Anda berhasil dibuat dan dapat digunakan untuk login. Admin KDMP Tukum sedang memeriksa data pendaftaran. Dashboard mitra akan terbuka setelah pendaftaran disetujui.' : isRejected ? 'Pendaftaran mitra Anda belum disetujui. Silakan hubungi Admin KDMP Tukum untuk informasi lebih lanjut.' : 'Akses akun mitra sedang tidak aktif. Silakan hubungi Admin KDMP Tukum.'}</p><div className="session-detail-list"><div className="session-detail-row"><span className="session-detail-label">Email akun</span><span className="session-detail-value">{user.email}</span></div><div className="session-detail-row"><span className="session-detail-label">Status</span><span className="session-detail-value">{isPending ? 'Menunggu persetujuan' : isRejected ? 'Tidak disetujui' : 'Tidak aktif'}</span></div></div><button className="session-logout-btn" onClick={handleLogout} disabled={isLoggingOut}>{isLoggingOut ? 'Keluar...' : 'Keluar dari akun'}</button></div></section>
+      </main>
+    );
+  }
+
   return (
     <MitraShellPage
       user={user}
