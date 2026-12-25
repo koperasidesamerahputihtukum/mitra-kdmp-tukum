@@ -9,16 +9,16 @@ export type ProductResult<T> =
 const PRODUCT_COLUMNS =
   'id, partner_id, product_name, category, description, base_price, margin_type, margin_value, consumer_price, status, created_at, updated_at';
 
-function mapError(error: { code?: string; message?: string }, action: string): string {
-  const message = (error.message ?? '').toLowerCase();
-  if (error.code === '42501' || message.includes('permission denied') || message.includes('row-level security')) {
-    return 'Akses ditolak oleh kebijakan keamanan Supabase. Periksa izin dan kebijakan RLS tabel products.';
-  }
-  if (error.code === '23503') return 'Mitra yang dipilih tidak ditemukan. Muat ulang daftar mitra.';
-  if (error.code === '23514') return 'Nilai data tidak sesuai aturan tabel products.';
-  if (error.code === 'PGRST205' || message.includes('could not find the table')) return 'Tabel products tidak ditemukan pada skema public Supabase.';
-  if (message.includes('failed to fetch') || message.includes('network')) return 'Koneksi ke Supabase gagal. Periksa internet Anda.';
-  return `Gagal ${action}. Silakan coba lagi.`;
+function mapError(error: { code?: string; message?: string; details?: string | null; hint?: string | null }, action: string): string {
+  // Tampilkan detail asli dari Supabase agar penyebab kegagalan dapat diperiksa,
+  // bukan menggantinya dengan pesan umum yang menyembunyikan error database.
+  const parts = [
+    error.code ? `Kode: ${error.code}` : null,
+    error.message ?? null,
+    error.details ?? null,
+    error.hint ? `Petunjuk: ${error.hint}` : null,
+  ].filter(Boolean);
+  return `Gagal ${action}. ${parts.join(' — ') || 'Supabase tidak memberikan detail error.'}`;
 }
 
 export async function fetchProducts(): Promise<ProductResult<ProductRecord[]>> {
