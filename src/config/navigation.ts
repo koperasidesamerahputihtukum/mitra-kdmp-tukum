@@ -17,6 +17,7 @@ export const ADMIN_MENU_ITEMS: NavItem<AdminMenuKey>[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'mitra', label: 'Data Mitra UMKM' },
   { key: 'produk', label: 'Data Produk' },
+  { key: 'pengajuan_produk', label: 'Pengajuan Produk' },
   { key: 'stok', label: 'Persediaan Stok' },
   { key: 'penjualan', label: 'Penjualan' },
   { key: 'pendapatan', label: 'Pendapatan Mitra' },
