@@ -56,7 +56,7 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     }
     setLoading(true);
     setNotice(null);
-    const [productResult, partnerResult, receiptResult, itemResult, soldResult] = await Promise.all([
+    const [productResult, partnerResult, receiptResult, itemResult, soldResult, saleStatusResult] = await Promise.all([
       fetchProducts(),
       fetchActiveProductPartners(),
       supabase.from('stock_receipts').select('id, partner_id, receipt_number, receipt_date, notes, created_at').order('receipt_date', { ascending: false }),
