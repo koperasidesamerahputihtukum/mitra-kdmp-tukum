@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, RefreshCw, Wallet, TrendingUp, ShoppingBag } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { fetchActiveProductPartners, fetchProducts } from '../lib/products';
+import { fetchAllPartners, fetchProducts } from '../lib/products';
 import type { UmkmPartner } from '../types/mitra';
 import type { ProductRecord } from '../types/product';
 
@@ -24,7 +24,7 @@ export function AdminIncomePage() {
     const [itemResult, saleResult, partnerResult, productResult] = await Promise.all([
       supabase.from('sale_items').select('id, sale_id, product_id, partner_id, quantity, base_price, margin_amount, selling_price, subtotal'),
       supabase.from('sales').select('id, invoice_number, sale_date').order('sale_date', { ascending: false }),
-      fetchActiveProductPartners(),
+      fetchAllPartners(),
       fetchProducts(),
     ]);
     const failures = [itemResult.error, saleResult.error].filter(Boolean);
