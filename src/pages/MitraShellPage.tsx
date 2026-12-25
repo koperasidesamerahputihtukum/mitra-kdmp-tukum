@@ -134,7 +134,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard .kpi-card-label{font-weight:700;color:#53685c}
 .mitra-dashboard .kpi-card-value{font-size:clamp(1.18rem,1.8vw,1.55rem);color:#173d2b}
 .mitra-dashboard .kpi-card-note{color:#718278}
-.mitra-dashboard .dashboard-panel{overflow:hidden;border:1px solid #dce6df;border-radius:14px;box-shadow:0 3px 13px rgba(20,55,35,.045);background:#fff}
+.mitra-dashboard .dashboard-panel{min-width:0;width:100%;overflow:hidden;border:1px solid #dce6df;border-radius:14px;box-shadow:0 3px 13px rgba(20,55,35,.045);background:#fff}
 .mitra-dashboard .dashboard-panel-header{padding:18px 22px;background:linear-gradient(90deg,#edf6f0,#fbfdfb);border-bottom:1px solid #dce8e0;border-left:4px solid #28764d}
 .mitra-dashboard .dashboard-panel-title{color:#1b4b33;font-size:16px}
 .mitra-dashboard .dashboard-panel-subtitle{color:#6b7d72}
@@ -143,8 +143,11 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard .session-detail-row:last-child{border-bottom:0}
 .mitra-dashboard .session-detail-label{color:#708077;font-weight:600}
 .mitra-dashboard .session-detail-value{text-align:right;overflow-wrap:anywhere;color:#203b2c;font-weight:600}
-.mitra-dashboard .table-scroll{max-width:100%}
-.mitra-dashboard .stock-table{min-width:680px}
+.mitra-dashboard .table-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mitra-dashboard .stock-table{width:100%;min-width:680px;max-width:none;table-layout:auto}
+.mitra-dashboard .stock-table th,.mitra-dashboard .stock-table td{white-space:normal;overflow-wrap:anywhere}
+.mitra-dashboard .stock-table .text-right{white-space:nowrap}
+.mitra-dashboard .stock-module,.mitra-dashboard .dashboard-panel-header{min-width:0;max-width:100%}
 .mitra-dashboard .dashboard-table th{background:#f1f7f3;color:#526c5d;border-bottom-color:#dce8e0}
 .mitra-dashboard .dashboard-table td{border-bottom-color:#edf1ee}
 .mitra-dashboard .dashboard-table tbody tr:nth-child(even) td{background:#fbfdfb}
