@@ -43,7 +43,9 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
   const [notice,setNotice] = useState<{ok:boolean;text:string}|null>(null);
   const [photo,setPhoto] = useState<File|null>(null);
   const [photoPreview,setPhotoPreview] = useState('');
-  const [form,setForm] = useState({product_name:'',category:'',description:'',proposed_base_price:'',halal_status:'not_yet' as HalalStatus,halal_certificate_number:''});
+  const [form,setForm] = useState({product_name:'',category:'Makanan',description:'',proposed_base_price:'',halal_status:'not_yet' as HalalStatus,halal_certificate_number:''});
+  const needsHalal = form.category === 'Makanan' || form.category === 'Minuman';
+  const rowNeedsHalal = (category:string|null) => category === 'Makanan' || category === 'Minuman';
   const [drafts,setDrafts] = useState<Record<string,{status:ApplicationStatus;admin_notes:string;survey_notes:string}>>({});
   const [whatsappUrl,setWhatsappUrl] = useState('');
 
@@ -75,7 +77,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
     if (!form.product_name.trim()) return setNotice({ok:false,text:'Nama produk wajib diisi.'});
     if (!Number.isFinite(price) || price <= 0) return setNotice({ok:false,text:'Harga dasar harus lebih dari nol.'});
     if (!photo) return setNotice({ok:false,text:'Foto produk wajib dilampirkan.'});
-    if (form.halal_status === 'certified' && !form.halal_certificate_number.trim()) return setNotice({ok:false,text:'Isi nomor sertifikat halal.'});
+    if (needsHalal && form.halal_status === 'certified' && !form.halal_certificate_number.trim()) return setNotice({ok:false,text:'Isi nomor sertifikat halal.'});
     setSaving(true); setNotice(null); setWhatsappUrl('');
     let uploadedPath:string|null = null;
     try {
@@ -86,8 +88,8 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
       uploadedPath = fileName;
       const {error} = await supabase.from('product_applications').insert({
         partner_id:partnerId,product_name:form.product_name.trim(),category:form.category.trim()||null,
-        description:form.description.trim()||null,proposed_base_price:price,halal_status:form.halal_status,
-        halal_certificate_number:form.halal_status==='certified'?form.halal_certificate_number.trim():null,
+        description:form.description.trim()||null,proposed_base_price:price,halal_status:needsHalal?form.halal_status:'not_yet',
+        halal_certificate_number:needsHalal && form.halal_status==='certified'?form.halal_certificate_number.trim():null,
         photo_path:uploadedPath,status:'submitted'
       });
       if (error) throw error;
@@ -101,7 +103,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
         const message = `Halo Admin KDMP Tukum, saya ${partnerInfo.owner_name} dari usaha ${partnerInfo.business_name}. Saya telah melakukan pengajuan produk "${form.product_name.trim()}" melalui sistem Mitra UMKM. Mohon pengajuan saya dapat diperiksa. Terima kasih.\n\nSalam, ${partnerInfo.owner_name}`;
         setWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
       }
-      setForm({product_name:'',category:'',description:'',proposed_base_price:'',halal_status:'not_yet',halal_certificate_number:''});
+      setForm({product_name:'',category:'Makanan',description:'',proposed_base_price:'',halal_status:'not_yet',halal_certificate_number:''});
       setPhoto(null); if(photoPreview) URL.revokeObjectURL(photoPreview); setPhotoPreview('');
       setNotice({ok:true,text:'Pengajuan produk berhasil dikirim ke Admin KDMP.'});
       await load();
@@ -147,10 +149,10 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
     {!adminMode && <form className="pa-form" onSubmit={submit}>
       <div className="pa-form-grid">
         <label className="stock-field">Nama Produk *<input value={form.product_name} onChange={e=>setForm({...form,product_name:e.target.value})} placeholder="Contoh: Keripik Pisang" maxLength={120} required/></label>
-        <label className="stock-field">Kategori Produk<input value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder="Makanan, minuman, kerajinan..." maxLength={80}/></label>
+        <label className="stock-field">Kategori Produk *<select value={form.category} onChange={e=>setForm({...form,category:e.target.value,halal_status:'not_yet',halal_certificate_number:''})}><option value="Makanan">Makanan</option><option value="Minuman">Minuman</option><option value="Hiasan">Hiasan</option><option value="Lainnya">Lainnya</option></select></label>
         <label className="stock-field">Harga Dasar yang Diajukan (Rp) *<input type="number" min="1" step="1" value={form.proposed_base_price} onChange={e=>setForm({...form,proposed_base_price:e.target.value})} placeholder="15000" required/></label>
-        <label className="stock-field">Status Sertifikat Halal *<select value={form.halal_status} onChange={e=>setForm({...form,halal_status:e.target.value as HalalStatus})}><option value="not_yet">Belum bersertifikat</option><option value="certified">Sudah bersertifikat</option><option value="in_process">Dalam proses</option></select></label>
-        {form.halal_status==='certified' && <label className="stock-field pa-wide">Nomor Sertifikat Halal *<input value={form.halal_certificate_number} onChange={e=>setForm({...form,halal_certificate_number:e.target.value})} placeholder="Nomor sertifikat"/></label>}
+        {needsHalal && <><label className="stock-field">Status Sertifikat Halal *<select value={form.halal_status} onChange={e=>setForm({...form,halal_status:e.target.value as HalalStatus})}><option value="not_yet">Belum bersertifikat</option><option value="certified">Sudah bersertifikat</option><option value="in_process">Dalam proses</option></select></label>
+        {form.halal_status==='certified' && <label className="stock-field pa-wide">Nomor Sertifikat Halal *<input value={form.halal_certificate_number} onChange={e=>setForm({...form,halal_certificate_number:e.target.value})} placeholder="Nomor sertifikat"/></label>}</>}
         <label className="stock-field pa-wide">Deskripsi / Komposisi / Proses Pembuatan<textarea rows={3} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Jelaskan bahan, komposisi, cara produksi, ukuran/berat, dan informasi penting lainnya."/></label>
         <div className="stock-field pa-wide">Foto Produk *<label className="pa-upload"><ImagePlus size={22}/><span>{photo?photo.name:'Pilih foto produk'}</span><small>Otomatis diubah ke WebP, maksimal 1.200 px dan dikompres sebelum upload.</small><input type="file" accept="image/*" onChange={onPhoto}/></label>
           {photoPreview && <img className="pa-preview" src={photoPreview} alt="Pratinjau foto produk"/>}
@@ -176,7 +178,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
               })()} target="_blank" rel="noreferrer">Hubungi Mitra via WhatsApp</a> : <small className="pa-meta">Nomor WhatsApp mitra belum tersedia.</small>}
             </div>}
             <p className="pa-meta">{row.category||'Tanpa kategori'} · Harga diajukan {money.format(Number(row.proposed_base_price))}</p>
-            <p className="pa-meta">Halal: {HALAL_LABEL[row.halal_status]}{row.halal_certificate_number? ` · ${row.halal_certificate_number}`:''}</p>
+            {rowNeedsHalal(row.category) && <p className="pa-meta">Halal: {HALAL_LABEL[row.halal_status]}{row.halal_certificate_number? ` · ${row.halal_certificate_number}`:''}</p>}
             {row.description && <p className="pa-description">{row.description}</p>}
             <small className="pa-date">Diajukan {date(row.created_at)}</small>
             {row.admin_notes && <p className="pa-note"><strong>Catatan admin:</strong> {row.admin_notes}</p>}
