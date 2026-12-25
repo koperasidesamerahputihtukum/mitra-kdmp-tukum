@@ -7,7 +7,7 @@ import type { UmkmPartner } from '../types/mitra';
 
 interface Props { user: AuthenticatedUser; onLogout: () => Promise<void>; isLoggingOut: boolean; }
 interface Item { id: string; sale_id: string; product_id: string; quantity: number; base_price: number; subtotal: number; }
-interface Sale { id: string; invoice_number: string; sale_date: string; }
+interface Sale { id: string; invoice_number: string; sale_date: string; status: 'completed' | 'voided'; }
 interface Product { id: string; product_name: string; status: string; base_price: number; consumer_price: number; }
 interface Payment { id: string; payment_number: string; payment_date: string; total_amount: number; payment_method: string | null; status: string; reference_number?: string | null; }
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -34,7 +34,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
     setPartner(current);
     const [itemResult, saleResult, productResult, paymentResult] = await Promise.all([
       supabase.from('sale_items').select('id, sale_id, product_id, quantity, base_price, subtotal').eq('partner_id', current.id),
-      supabase.from('sales').select('id, invoice_number, sale_date').order('sale_date', { ascending: false }),
+      supabase.from('sales').select('id, invoice_number, sale_date, status').order('sale_date', { ascending: false }),
       supabase.from('products').select('id, product_name, status, base_price, consumer_price').eq('partner_id', current.id).order('product_name'),
       supabase.from('partner_payments').select('id, payment_number, payment_date, total_amount, payment_method, status, reference_number').eq('partner_id', current.id).order('payment_date', { ascending: false }),
     ]);
@@ -50,10 +50,11 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 
   const saleMap = useMemo(() => new Map(sales.map(s => [s.id, s])), [sales]);
   const productMap = useMemo(() => new Map(products.map(p => [p.id, p.product_name])), [products]);
-  const earned = items.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
+  const activeItems = items.filter(item => saleMap.get(item.sale_id)?.status === 'completed');
+  const earned = activeItems.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
   const paid = payments.filter(p => p.status === 'approved').reduce((sum, p) => sum + Number(p.total_amount || 0), 0);
-  const totalSales = items.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
-  const units = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const totalSales = activeItems.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+  const units = activeItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   const balance = earned - paid;
   const printReport = () => window.print();
 
@@ -82,7 +83,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
           {loading ? <div className="empty-state">Memuat produk...</div> : products.length === 0 ? <div className="empty-state">Belum ada produk terdaftar.</div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Produk</th><th>Status</th><th className="text-right">Harga Dasar</th><th className="text-right">Harga Jual</th></tr></thead><tbody>{products.map(p => <tr key={p.id}><td className="table-cell-primary">{p.product_name}</td><td>{p.status}</td><td className="text-right">{money.format(Number(p.base_price))}</td><td className="text-right">{money.format(Number(p.consumer_price))}</td></tr>)}</tbody></table></div>}
         </article>
         <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Rincian Produk Terjual</h2><p className="dashboard-panel-subtitle">Catatan penjualan produk titipan Anda.</p></div></header>
-          {loading ? <div className="empty-state">Memuat penjualan...</div> : items.length === 0 ? <div className="empty-state"><ShoppingBag size={22}/><p>Belum ada produk terjual.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Nomor Transaksi</th><th>Produk</th><th className="text-right">Jumlah</th><th className="text-right">Hak Pendapatan</th></tr></thead><tbody>{items.slice().sort((a,b)=>(saleMap.get(b.sale_id)?.sale_date ?? '').localeCompare(saleMap.get(a.sale_id)?.sale_date ?? '')).map(item => {const sale=saleMap.get(item.sale_id);return <tr key={item.id}><td>{sale?.sale_date ? new Date(sale.sale_date).toLocaleDateString('id-ID') : '—'}</td><td className="table-cell-primary">{sale?.invoice_number ?? '—'}</td><td>{productMap.get(item.product_id) ?? 'Produk'}</td><td className="text-right">{count.format(item.quantity)}</td><td className="text-right">{money.format(Number(item.base_price)*Number(item.quantity))}</td></tr>;})}</tbody></table></div>}
+          {loading ? <div className="empty-state">Memuat penjualan...</div> : activeItems.length === 0 ? <div className="empty-state"><ShoppingBag size={22}/><p>Belum ada produk terjual.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Nomor Transaksi</th><th>Produk</th><th className="text-right">Jumlah</th><th className="text-right">Hak Pendapatan</th></tr></thead><tbody>{activeItems.slice().sort((a,b)=>(saleMap.get(b.sale_id)?.sale_date ?? '').localeCompare(saleMap.get(a.sale_id)?.sale_date ?? '')).map(item => {const sale=saleMap.get(item.sale_id);return <tr key={item.id}><td>{sale?.sale_date ? new Date(sale.sale_date).toLocaleDateString('id-ID') : '—'}</td><td className="table-cell-primary">{sale?.invoice_number ?? '—'}</td><td>{productMap.get(item.product_id) ?? 'Produk'}</td><td className="text-right">{count.format(item.quantity)}</td><td className="text-right">{money.format(Number(item.base_price)*Number(item.quantity))}</td></tr>;})}</tbody></table></div>}
         </article>
         <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Riwayat Pembayaran</h2><p className="dashboard-panel-subtitle">Daftar pembayaran hak pendapatan yang diproses koperasi.</p></div></header>
           {loading ? <div className="empty-state">Memuat pembayaran...</div> : payments.length === 0 ? <div className="empty-state"><Wallet size={22}/><p>Belum ada pembayaran tercatat.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Nomor Pembayaran</th><th>Metode</th><th>Status</th><th className="text-right">Jumlah</th></tr></thead><tbody>{payments.map(p => <tr key={p.id}><td>{new Date(p.payment_date).toLocaleDateString('id-ID')}</td><td className="table-cell-primary">{p.payment_number}</td><td>{p.payment_method ?? '—'}</td><td>{p.status === 'approved' ? 'Disahkan' : p.status === 'pending' ? 'Menunggu' : 'Ditolak'}</td><td className="text-right">{money.format(Number(p.total_amount))}</td></tr>)}</tbody></table></div>}
