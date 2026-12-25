@@ -77,7 +77,7 @@ export function AdminProductsPage({ userRole }: AdminProductsPageProps) {
     setIsFormOpen(true);
   };
 
-  const updateField = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) => {
+  const updateField = <K extends keyof ProductFormValues,>(key: K, value: ProductFormValues[K]) => {
     setForm((previous) => ({ ...previous, [key]: value }));
     setFormError('');
   };
