@@ -20,6 +20,7 @@ import { AdminPartnersPage } from './AdminPartnersPage';
 import { AdminProductsPage } from './AdminProductsPage';
 import { AdminStockPage } from './AdminStockPage';
 import { AdminSalesPage } from './AdminSalesPage';
+import { AdminIncomePage } from './AdminIncomePage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -508,6 +509,8 @@ export function AdminDashboardPage({
             <AdminStockPage initialTab={activeMenu === 'penerimaan' ? 'receive' : 'available'} />
           ) : activeMenu === 'penjualan' ? (
             <AdminSalesPage />
+          ) : activeMenu === 'pendapatan' ? (
+            <AdminIncomePage />
           ) : (
             <section className="module-placeholder-card">
               <p className="module-placeholder-kicker">
