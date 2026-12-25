@@ -13,10 +13,10 @@ const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR
 const number = new Intl.NumberFormat('id-ID');
 const dateValue = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const today = dateValue(new Date());
-const monthStart = today.slice(0, 8) + '01';
+const firstReportDate = '2000-01-01';
 
 export function AdminReportsPage() {
-  const [startDate, setStartDate] = useState(monthStart);
+  const [startDate, setStartDate] = useState(firstReportDate);
   const [endDate, setEndDate] = useState(today);
   const [sales, setSales] = useState<Sale[]>([]);
   const [items, setItems] = useState<SaleItem[]>([]);
