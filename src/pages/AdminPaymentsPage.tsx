@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import type { UmkmPartner } from '../types/mitra';
 
 interface SaleItem { id: string; partner_id: string; quantity: number; base_price: number; }
-interface Payment { id: string; partner_id: string; amount: number; payment_date: string; payment_method: string | null; reference_number: string | null; notes: string | null; created_at: string; }
+interface Payment { id: string; partner_id: string; payment_number: string; total_amount: number; payment_date: string; payment_method: string | null; reference_number: string | null; status: 'pending' | 'approved' | 'rejected'; notes: string | null; created_at: string; }
 interface PartnerBalance { partner: UmkmPartner; earned: number; paid: number; remaining: number; units: number; }
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat('id-ID');
@@ -33,7 +33,7 @@ export function AdminPaymentsPage() {
     const [partnerResult, itemResult, paymentResult] = await Promise.all([
       fetchActiveProductPartners(),
       supabase.from('sale_items').select('id, partner_id, quantity, base_price'),
-      supabase.from('partner_payments').select('id, partner_id, amount, payment_date, payment_method, reference_number, notes, created_at').order('payment_date', { ascending: false }).order('created_at', { ascending: false }),
+      supabase.from('partner_payments').select('id, partner_id, payment_number, total_amount, payment_date, payment_method, reference_number, status, notes, created_at').order('payment_date', { ascending: false }).order('created_at', { ascending: false }),
     ]);
     const errors = [itemResult.error, paymentResult.error].filter(Boolean);
     if (!partnerResult.ok) setNotice({ type: 'error', text: partnerResult.message });
@@ -49,7 +49,7 @@ export function AdminPaymentsPage() {
   const balances = useMemo<PartnerBalance[]>(() => partners.map(partner => {
     const ownItems = items.filter(item => item.partner_id === partner.id);
     const earned = ownItems.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
-    const paid = payments.filter(payment => payment.partner_id === partner.id).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+    const paid = payments.filter(payment => payment.partner_id === partner.id && payment.status === 'approved').reduce((sum, payment) => sum + Number(payment.total_amount || 0), 0);
     return { partner, earned, paid, remaining: Math.max(0, earned - paid), units: ownItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) };
   }).sort((a, b) => b.remaining - a.remaining), [partners, items, payments]);
 
@@ -82,7 +82,7 @@ export function AdminPaymentsPage() {
       setSaving(false); return;
     }
     const result = Array.isArray(data) ? data[0] : data;
-    setNotice({ type: 'success', text: `Pembayaran berhasil dicatat. Sisa saldo mitra ${money.format(Number(result?.remaining_balance ?? selected.remaining - parsedAmount))}.` });
+    setNotice({ type: 'success', text: `Pembayaran berhasil dicatat dan disahkan. Sisa saldo mitra ${money.format(Number(result?.remaining_balance ?? selected.remaining - parsedAmount))}.` });
     setAmount(''); setReference(''); setNotes(''); setPaymentDate(today());
     await loadData();
     setTab('history');
@@ -129,8 +129,8 @@ export function AdminPaymentsPage() {
     {tab === 'history' && <article className="dashboard-panel">
       <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Riwayat Pembayaran Mitra</h3><p className="dashboard-panel-subtitle">Seluruh pembayaran yang pernah dicatat oleh Admin KDMP.</p></div></header>
       {loading ? <div className="empty-state">Memuat riwayat pembayaran...</div> : payments.length === 0 ? <div className="empty-state"><ClipboardList size={24} className="empty-state-icon"/><p className="empty-state-title">Belum ada pembayaran</p></div> :
-      <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Mitra</th><th>Metode</th><th>No. Referensi</th><th>Catatan</th><th className="text-right">Nominal</th></tr></thead><tbody>
-        {payments.map(payment => <tr key={payment.id}><td>{new Date(`${payment.payment_date}T00:00:00`).toLocaleDateString('id-ID')}</td><td className="table-cell-primary">{partners.find(p => p.id === payment.partner_id)?.business_name ?? 'Mitra'}</td><td>{methodLabel(payment.payment_method)}</td><td>{payment.reference_number ?? '—'}</td><td>{payment.notes ?? '—'}</td><td className="text-right tabular-nums"><strong>{money.format(Number(payment.amount || 0))}</strong></td></tr>)}
+      <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>No. Pembayaran</th><th>Mitra</th><th>Metode</th><th>Status</th><th>No. Referensi</th><th>Catatan</th><th className="text-right">Nominal</th></tr></thead><tbody>
+        {payments.map(payment => <tr key={payment.id}><td>{new Date(payment.payment_date).toLocaleDateString('id-ID')}</td><td>{payment.payment_number}</td><td className="table-cell-primary">{partners.find(p => p.id === payment.partner_id)?.business_name ?? 'Mitra'}</td><td>{methodLabel(payment.payment_method)}</td><td>{payment.status === 'approved' ? 'Disahkan' : payment.status === 'pending' ? 'Menunggu' : 'Ditolak'}</td><td>{payment.reference_number ?? '—'}</td><td>{payment.notes ?? '—'}</td><td className="text-right tabular-nums"><strong>{money.format(Number(payment.total_amount || 0))}</strong></td></tr>)}
       </tbody></table></div>}
     </article>}
   </section>;
