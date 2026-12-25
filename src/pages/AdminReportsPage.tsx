@@ -5,7 +5,7 @@ import { fetchAllPartners, fetchProducts } from '../lib/products';
 import type { UmkmPartner } from '../types/mitra';
 import type { ProductRecord } from '../types/product';
 
-interface Sale { id: string; invoice_number: string; sale_date: string; payment_method: string | null; total_amount: number; }
+interface Sale { id: string; invoice_number: string; sale_date: string; payment_method: string | null; total_amount: number; status: 'completed' | 'voided'; }
 interface SaleItem { id: string; sale_id: string; product_id: string; partner_id: string; quantity: number; base_price: number; margin_amount: number; selling_price: number; subtotal: number; }
 interface ReceiptItem { product_id: string; accepted_quantity: number; }
 interface Payment { id: string; partner_id: string; payment_number: string; payment_date: string; total_amount: number; payment_method: string | null; status: string; }
@@ -31,7 +31,7 @@ export function AdminReportsPage() {
     if (!supabase) { setError('Koneksi Supabase belum tersedia.'); setLoading(false); return; }
     setLoading(true); setError('');
     const [saleResult, itemResult, receiptResult, paymentResult, partnerResult, productResult] = await Promise.all([
-      supabase.from('sales').select('id, invoice_number, sale_date, payment_method, total_amount').order('sale_date', { ascending: false }),
+      supabase.from('sales').select('id, invoice_number, sale_date, payment_method, total_amount, status').order('sale_date', { ascending: false }),
       supabase.from('sale_items').select('id, sale_id, product_id, partner_id, quantity, base_price, margin_amount, selling_price, subtotal'),
       supabase.from('stock_receipt_items').select('product_id, accepted_quantity'),
       supabase.from('partner_payments').select('id, partner_id, payment_number, payment_date, total_amount, payment_method, status').order('payment_date', { ascending: false }),
@@ -51,10 +51,10 @@ export function AdminReportsPage() {
   useEffect(() => { void loadData(); }, [loadData]);
 
   const validRange = startDate <= endDate;
-  const filteredSales = useMemo(() => sales.filter(s => {
+  const filteredSales = useMemo(() => sales.filter(s => s.status === 'completed' && (() => {
     const day = s.sale_date.slice(0, 10);
     return validRange && day >= startDate && day <= endDate;
-  }), [sales, startDate, endDate, validRange]);
+  })()), [sales, startDate, endDate, validRange]);
   const filteredSaleIds = useMemo(() => new Set(filteredSales.map(s => s.id)), [filteredSales]);
   const filteredItems = useMemo(() => items.filter(item => filteredSaleIds.has(item.sale_id)), [items, filteredSaleIds]);
   const filteredPayments = useMemo(() => payments.filter(p => {
@@ -77,7 +77,7 @@ export function AdminReportsPage() {
   }).filter(row => row.units || row.paid).sort((a,b) => b.earned-a.earned), [partners, filteredItems, filteredPayments]);
   const stockRows = useMemo(() => products.filter(p => p.status === 'approved').map(product => {
     const accepted = receipts.filter(r => r.product_id === product.id).reduce((sum, r) => sum + Number(r.accepted_quantity || 0), 0);
-    const sold = items.filter(i => i.product_id === product.id).reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+    const sold = items.filter(i => i.product_id === product.id && sales.find(s => s.id === i.sale_id)?.status === 'completed').reduce((sum, i) => sum + Number(i.quantity || 0), 0);
     return { product, accepted, sold, available: Math.max(0, accepted - sold) };
   }).sort((a,b) => a.product.product_name.localeCompare(b.product.product_name, 'id')), [products, receipts, items]);
   const partnerName = (id: string) => partners.find(p => p.id === id)?.business_name ?? 'Mitra';
