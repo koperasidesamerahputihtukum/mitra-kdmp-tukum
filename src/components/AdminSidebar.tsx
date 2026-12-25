@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   FileText,
   LayoutDashboard,
+  UserRound,
   LogOut,
   Package,
   ShoppingCart,
@@ -37,6 +38,7 @@ const MENU_ICONS: Record<AdminMenuKey, LucideIcon> = {
   pendapatan: Wallet,
   pembayaran: FileText,
   laporan: BarChart3,
+  profil_admin: UserRound,
 };
 
 export function AdminSidebar({
