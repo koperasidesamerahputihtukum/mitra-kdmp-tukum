@@ -108,9 +108,11 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
       setNotice({ok:false,text:'Tuliskan alasan penolakan minimal 5 karakter.'}); return;
     }
     setSaving(true); setNotice(null);
+    const {data:userData} = await supabase.auth.getUser();
     const {error} = await supabase.from('product_applications').update({
       status:draft.status,admin_notes:draft.admin_notes.trim()||null,
-      survey_notes:draft.survey_notes.trim()||null,reviewed_at:new Date().toISOString()
+      survey_notes:draft.survey_notes.trim()||null,reviewed_by:userData.user?.id ?? null,
+      reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()
     }).eq('id',row.id);
     setSaving(false);
     if(error) setNotice({ok:false,text:error.message});
