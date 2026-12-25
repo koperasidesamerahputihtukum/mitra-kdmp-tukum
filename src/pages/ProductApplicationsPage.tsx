@@ -96,9 +96,9 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
         supabase.from('umkm_partners').select('business_name,owner_name').eq('id',partnerId).maybeSingle()
       ]);
       if (adminPhone && partnerInfo) {
-        const digits = String(adminPhone).replace(/\\D/g, '');
+        const digits = String(adminPhone).replace(/\D/g, '');
         const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
-        const message = `Halo Admin KDMP Tukum, saya ${partnerInfo.owner_name} dari usaha ${partnerInfo.business_name}. Saya telah melakukan pengajuan produk "${form.product_name.trim()}" melalui sistem Mitra UMKM. Mohon pengajuan saya dapat diperiksa. Terima kasih.\\n\\nSalam, ${partnerInfo.owner_name}`;
+        const message = `Halo Admin KDMP Tukum, saya ${partnerInfo.owner_name} dari usaha ${partnerInfo.business_name}. Saya telah melakukan pengajuan produk "${form.product_name.trim()}" melalui sistem Mitra UMKM. Mohon pengajuan saya dapat diperiksa. Terima kasih.\n\nSalam, ${partnerInfo.owner_name}`;
         setWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
       }
       setForm({product_name:'',category:'',description:'',proposed_base_price:'',halal_status:'not_yet',halal_certificate_number:''});
