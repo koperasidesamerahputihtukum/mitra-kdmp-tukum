@@ -51,11 +51,32 @@ export function AdminDashboardPage({
     createEmptyDashboardSummary()
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [summaryPeriod, setSummaryPeriod] = useState<'day' | 'week' | 'month' | 'year' | 'custom'>('month');
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  const [customStartDate, setCustomStartDate] = useState(`${todayKey.slice(0, 7)}-01`);
+  const [customEndDate, setCustomEndDate] = useState(todayKey);
 
-  const loadDashboard = useCallback(async () => {
+  const getPeriodRange = () => {
+    const now = new Date();
+    const end = new Date(now);
+    const start = new Date(now);
+    if (summaryPeriod === 'day') start.setHours(0, 0, 0, 0);
+    if (summaryPeriod === 'week') {
+      const day = (now.getDay() + 6) % 7;
+      start.setDate(now.getDate() - day);
+    }
+    if (summaryPeriod === 'month') start.setDate(1);
+    if (summaryPeriod === 'year') start.setMonth(0, 1);
+    const key = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return summaryPeriod === 'custom'
+      ? { startDate: customStartDate, endDate: customEndDate }
+      : { startDate: key(start), endDate: key(end) };
+  };
+
+  const loadDashboard = useCallback(async (startDate: string, endDate: string) => {
     setIsLoading(true);
     try {
-      const result = await fetchAdminDashboardSummary();
+      const result = await fetchAdminDashboardSummary(startDate, endDate);
       setSummary(result);
     } catch {
       setSummary(
@@ -70,8 +91,9 @@ export function AdminDashboardPage({
 
   useEffect(() => {
     if (user.role !== 'admin_kdmp') return;
-    void loadDashboard();
-  }, [loadDashboard, user.role]);
+    const range = getPeriodRange();
+    void loadDashboard(range.startDate, range.endDate);
+  }, [loadDashboard, user.role, summaryPeriod, customStartDate, customEndDate]);
 
   if (user.role !== 'admin_kdmp') {
     return (
@@ -173,7 +195,7 @@ export function AdminDashboardPage({
               <button
                 type="button"
                 className="admin-refresh-btn"
-                onClick={() => void loadDashboard()}
+                onClick={() => { const range = getPeriodRange(); void loadDashboard(range.startDate, range.endDate); }}
                 disabled={isLoading}
               >
                 <RefreshCw size={15} aria-hidden="true" />
@@ -198,6 +220,30 @@ export function AdminDashboardPage({
                   <span>{summary.dataNotice}</span>
                 </div>
               )}
+
+              <section className="dashboard-panel dashboard-period-filter" aria-label="Filter periode ringkasan">
+                <header className="dashboard-panel-header">
+                  <div>
+                    <h2 className="dashboard-panel-title">Periode Ringkasan</h2>
+                    <p className="dashboard-panel-subtitle">Pilih periode untuk membatasi angka dan daftar transaksi penjualan.</p>
+                  </div>
+                </header>
+                <div className="dashboard-panel-body">
+                  <div className="dashboard-period-tabs" role="group" aria-label="Pilih periode">
+                    {([
+                      ['day', 'Hari ini'], ['week', 'Minggu ini'], ['month', 'Bulan ini'], ['year', 'Tahun ini'], ['custom', 'Rentang tanggal'],
+                    ] as const).map(([value, label]) => (
+                      <button key={value} type="button" className={summaryPeriod === value ? 'dashboard-period-tab is-active' : 'dashboard-period-tab'} aria-pressed={summaryPeriod === value} onClick={() => setSummaryPeriod(value)}>{label}</button>
+                    ))}
+                  </div>
+                  {summaryPeriod === 'custom' && (
+                    <div className="dashboard-period-custom">
+                      <label>Mulai <input type="date" value={customStartDate} max={customEndDate} onChange={(event) => setCustomStartDate(event.target.value)} /></label>
+                      <label>Sampai <input type="date" value={customEndDate} min={customStartDate} onChange={(event) => setCustomEndDate(event.target.value)} /></label>
+                    </div>
+                  )}
+                </div>
+              </section>
 
               <section aria-label="Ringkasan utama" className="kpi-grid">
                 {kpiCards.map((card) => {
@@ -399,7 +445,7 @@ export function AdminDashboardPage({
                       Ringkasan Transaksi Penjualan
                     </h2>
                     <p className="dashboard-panel-subtitle">
-                      Transaksi terbaru beserta pembagian hak mitra dan margin
+                      Transaksi sesuai periode yang dipilih beserta pembagian hak mitra dan margin
                       koperasi
                     </p>
                   </div>
