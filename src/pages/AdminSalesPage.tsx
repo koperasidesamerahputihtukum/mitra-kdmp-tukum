@@ -27,6 +27,7 @@ interface SaleItemRecord {
 interface StockRow extends ProductRecord { stock: number; sold: number; }
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const integer = new Intl.NumberFormat('id-ID');
+const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
 const today = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -88,6 +89,18 @@ export function AdminSalesPage() {
   const parsedQuantity = Number(quantity);
   const subtotal = selected ? Number(selected.consumer_price || 0) * (Number.isInteger(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 0) : 0;
 
+  const printSale = (sale: SaleRecord) => {
+    const lines = itemsBySale.get(sale.id) ?? [];
+    const rows = lines.map((line, i) => {
+      const product = products.find(entry => entry.id === line.product_id);
+      const partner = partners.find(entry => entry.id === line.partner_id);
+      return '<tr><td>'+(i+1)+'</td><td>'+escapeHtml(product?.product_name ?? 'Produk')+'</td><td>'+escapeHtml(partner?.business_name ?? '—')+'</td><td class="num">'+integer.format(line.quantity)+'</td><td class="num">'+money.format(Number(line.selling_price||0))+'</td><td class="num">'+money.format(Number(line.subtotal||0))+'</td></tr>';
+    }).join('');
+    const popup = window.open('', '_blank', 'width=900,height=720');
+    if (!popup) { setNotice({type:'error',text:'Jendela cetak diblokir. Izinkan pop-up lalu coba lagi.'}); return; }
+    popup.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Nota '+escapeHtml(sale.invoice_number)+'</title><style>*{box-sizing:border-box}body{font:12px Arial;color:#183326;padding:34px}.head{border-bottom:3px solid #16834a;padding-bottom:16px;margin-bottom:22px}.brand{font-size:19px;font-weight:800;color:#126b3c}h1{font-size:21px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #cfdad2;padding:9px;text-align:left}th{background:#eaf4ed}.num{text-align:right}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.meta div{padding:10px;background:#f3f8f4}.total{text-align:right;font-size:18px;font-weight:bold;margin-top:18px}.muted{color:#66776d}.foot{text-align:center;margin-top:35px;color:#718078}@media print{body{padding:12mm}@page{size:A4;margin:10mm}}</style></head><body><div class="head"><div class="brand">KOPERASI DESA MERAH PUTIH TUKUM</div><div>Nota transaksi penjualan</div></div><h1>NOTA PENJUALAN</h1><div class="meta"><div><b>Nomor Invoice</b><br>'+escapeHtml(sale.invoice_number)+'</div><div><b>Tanggal</b><br>'+new Date(sale.sale_date).toLocaleString('id-ID')+'</div><div><b>Metode Pembayaran</b><br>'+escapeHtml(sale.payment_method ?? '—')+'</div></div><table><thead><tr><th>No.</th><th>Produk</th><th>Mitra</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Rincian tidak tersedia.</td></tr>')+'</tbody></table><div class="total">TOTAL: '+money.format(Number(sale.total_amount||0))+'</div><p><b>Catatan:</b> '+escapeHtml(sale.notes||'—')+'</p><div class="foot">Dicetak '+new Date().toLocaleString('id-ID')+' · Terima kasih telah berbelanja.</div><script>window.onload=()=>{window.focus();window.print()}</script></body></html>');
+    popup.document.close();
+  };
   const submitSale = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase || !selected) return;
@@ -179,13 +192,13 @@ export function AdminSalesPage() {
 
       {tab === 'history' && <article className="dashboard-panel">
         <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Riwayat Transaksi</h3><p className="dashboard-panel-subtitle">Maksimal 100 transaksi terbaru.</p></div></header>
-        {loading ? <div className="empty-state">Memuat riwayat penjualan...</div> : sales.length === 0 ? <div className="empty-state"><ClipboardList size={24} className="empty-state-icon" /><p className="empty-state-title">Belum ada penjualan</p><p className="empty-state-desc">Transaksi yang dicatat akan tampil di sini.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Rincian Produk</th><th>Metode</th><th className="text-right">Total</th></tr></thead><tbody>
+        {loading ? <div className="empty-state">Memuat riwayat penjualan...</div> : sales.length === 0 ? <div className="empty-state"><ClipboardList size={24} className="empty-state-icon" /><p className="empty-state-title">Belum ada penjualan</p><p className="empty-state-desc">Transaksi yang dicatat akan tampil di sini.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Rincian Produk</th><th>Metode</th><th className="text-right">Total</th><th>Aksi</th></tr></thead><tbody>
           {sales.map(sale => {
             const lines = itemsBySale.get(sale.id) ?? [];
             return <tr key={sale.id}><td className="table-cell-primary">{sale.invoice_number}</td><td>{new Date(sale.sale_date).toLocaleString('id-ID')}</td><td>{lines.length ? lines.map(line => {
               const product = products.find(p => p.id === line.product_id);
               return `${product?.product_name ?? 'Produk'} × ${integer.format(line.quantity)}`;
-            }).join(', ') : '—'}</td><td>{sale.payment_method ?? '—'}</td><td className="text-right tabular-nums">{money.format(Number(sale.total_amount || 0))}</td></tr>;
+            }).join(', ') : '—'}</td><td>{sale.payment_method ?? '—'}</td><td className="text-right tabular-nums">{money.format(Number(sale.total_amount || 0))}</td><td><button type="button" className="admin-refresh-btn" onClick={() => printSale(sale)}>Cetak Nota</button></td></tr>;
           })}
         </tbody></table></div>}
       </article>}
