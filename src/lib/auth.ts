@@ -32,8 +32,8 @@ export async function safeSignOut(): Promise<void> {
 }
 
 /**
- * Memeriksa role pengguna dari tabel `user_roles` di Supabase.
- * Hanya mengizinkan role `admin_kdmp` dan `mitra_umkm`.
+ * Memeriksa role pengguna dari tabel user_roles.
+ * Mitra hanya boleh masuk jika profilnya masih berstatus active.
  */
 export async function verifyUserRole(
   userId: string,
@@ -87,6 +87,23 @@ export async function verifyUserRole(
       ok: false,
       message: `Akun ini terdaftar sebagai ${ROLE_LABELS[data.role]}, bukan ${ROLE_LABELS[expectedRole]}. Sesi telah diamankan. Silakan pilih identitas yang sesuai.`,
     };
+  }
+
+  if (data.role === 'mitra_umkm') {
+    const { data: partner, error: partnerError } = await supabase
+      .from('umkm_partners')
+      .select('status')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (partnerError || !partner || partner.status !== 'active') {
+      await safeSignOut();
+      return {
+        ok: false,
+        message:
+          'Akun mitra Anda belum aktif atau telah dinonaktifkan oleh Admin KDMP. Silakan hubungi Admin KDMP Tukum.',
+      };
+    }
   }
 
   return {
