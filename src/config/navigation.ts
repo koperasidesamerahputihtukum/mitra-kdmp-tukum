@@ -23,6 +23,7 @@ export const ADMIN_MENU_ITEMS: NavItem<AdminMenuKey>[] = [
   { key: 'pendapatan', label: 'Pendapatan Mitra' },
   { key: 'pembayaran', label: 'Pembayaran Mitra' },
   { key: 'laporan', label: 'Laporan' },
+  { key: 'profil_admin', label: 'Profil Admin & Kontak' },
 ];
 
 export const MITRA_MENU_ITEMS: NavItem<MitraMenuKey>[] = [
