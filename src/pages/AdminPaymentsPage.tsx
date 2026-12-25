@@ -51,7 +51,7 @@ export function AdminPaymentsPage() {
     const ownItems = items.filter(item => item.partner_id === partner.id);
     const earned = ownItems.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
     const paid = payments.filter(payment => payment.partner_id === partner.id && payment.status === 'approved').reduce((sum, payment) => sum + Number(payment.total_amount || 0), 0);
-    return { partner, earned, paid, remaining: Math.max(0, earned - paid), units: ownItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) };
+    return { partner, earned, paid, remaining: earned - paid, units: ownItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) };
   }).sort((a, b) => b.remaining - a.remaining), [partners, items, payments]);
 
   const selected = balances.find(row => row.partner.id === partnerId);
@@ -116,7 +116,7 @@ export function AdminPaymentsPage() {
       <button type="button" role="tab" aria-selected={tab === 'history'} className={tab === 'history' ? 'stock-tab stock-tab--active' : 'stock-tab'} onClick={() => setTab('history')}><ClipboardList size={16}/> Riwayat Pembayaran</button>
     </div>
     {tab === 'balances' && <article className="dashboard-panel">
-      <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Saldo Pendapatan per Mitra</h3><p className="dashboard-panel-subtitle">Saldo dihitung dari harga dasar barang terjual dikurangi seluruh pembayaran yang tercatat.</p></div></header>
+      <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Saldo Pendapatan per Mitra</h3><p className="dashboard-panel-subtitle">Saldo dihitung dari hak pendapatan dikurangi pembayaran disahkan. Saldo negatif menjadi tanda untuk pemeriksaan.</p></div></header>
       {loading ? <div className="empty-state">Memuat saldo mitra...</div> : balances.length === 0 ? <div className="empty-state"><Wallet size={24} className="empty-state-icon"/><p className="empty-state-title">Belum ada mitra aktif</p></div> :
       <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Mitra UMKM</th><th className="text-right">Unit Terjual</th><th className="text-right">Hak Mitra</th><th className="text-right">Sudah Dibayar</th><th className="text-right">Sisa Saldo</th></tr></thead><tbody>
         {balances.map(row => <tr key={row.partner.id}><td className="table-cell-primary">{row.partner.business_name}<br/><small>{row.partner.owner_name}</small></td><td className="text-right tabular-nums">{number.format(row.units)}</td><td className="text-right tabular-nums">{money.format(row.earned)}</td><td className="text-right tabular-nums">{money.format(row.paid)}</td><td className="text-right tabular-nums"><strong>{money.format(row.remaining)}</strong></td></tr>)}
