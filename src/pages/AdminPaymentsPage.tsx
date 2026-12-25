@@ -4,7 +4,8 @@ import { fetchAllPartners } from '../lib/products';
 import { supabase } from '../lib/supabase';
 import type { UmkmPartner } from '../types/mitra';
 
-interface SaleItem { id: string; partner_id: string; quantity: number; base_price: number; }
+interface SaleItem { id: string; sale_id: string; partner_id: string; quantity: number; base_price: number; }
+interface SaleStatus { id: string; status: 'completed' | 'voided'; }
 interface Payment { id: string; partner_id: string; payment_number: string; total_amount: number; payment_date: string; payment_method: string | null; reference_number: string | null; status: 'pending' | 'approved' | 'rejected'; notes: string | null; created_at: string; }
 interface PartnerBalance { partner: UmkmPartner; earned: number; paid: number; remaining: number; units: number; }
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -16,6 +17,7 @@ const methodLabel = (method: string | null) => ({ cash: 'Tunai', transfer: 'Tran
 export function AdminPaymentsPage() {
   const [partners, setPartners] = useState<UmkmPartner[]>([]);
   const [items, setItems] = useState<SaleItem[]>([]);
+  const [sales, setSales] = useState<SaleStatus[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [partnerId, setPartnerId] = useState('');
   const [amount, setAmount] = useState('');
@@ -31,28 +33,31 @@ export function AdminPaymentsPage() {
   const loadData = useCallback(async () => {
     if (!supabase) { setNotice({ type: 'error', text: 'Koneksi Supabase belum tersedia.' }); setLoading(false); return; }
     setLoading(true);
-    const [partnerResult, itemResult, paymentResult] = await Promise.all([
+    const [partnerResult, itemResult, paymentResult, saleResult] = await Promise.all([
       fetchAllPartners(),
-      supabase.from('sale_items').select('id, partner_id, quantity, base_price'),
+      supabase.from('sale_items').select('id, sale_id, partner_id, quantity, base_price'),
+      supabase.from('sales').select('id, status'),
       supabase.from('partner_payments').select('id, partner_id, payment_number, total_amount, payment_date, payment_method, reference_number, status, notes, created_at').order('payment_date', { ascending: false }).order('created_at', { ascending: false }),
     ]);
-    const errors = [itemResult.error, paymentResult.error].filter(Boolean);
+    const errors = [itemResult.error, paymentResult.error, saleResult.error].filter(Boolean);
     if (!partnerResult.ok) setNotice({ type: 'error', text: partnerResult.message });
     else setPartners(partnerResult.data);
     if (errors.length) setNotice({ type: 'error', text: errors.map(e => e?.message).join(' · ') });
     if (!itemResult.error) setItems((itemResult.data ?? []) as SaleItem[]);
+    if (!saleResult.error) setSales((saleResult.data ?? []) as SaleStatus[]);
     if (!paymentResult.error) setPayments((paymentResult.data ?? []) as Payment[]);
     setLoading(false);
   }, []);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  const activeSaleIds = new Set(sales.filter(sale => sale.status === 'completed').map(sale => sale.id));
   const balances = useMemo<PartnerBalance[]>(() => partners.map(partner => {
-    const ownItems = items.filter(item => item.partner_id === partner.id);
+    const ownItems = items.filter(item => item.partner_id === partner.id && activeSaleIds.has(item.sale_id));
     const earned = ownItems.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
     const paid = payments.filter(payment => payment.partner_id === partner.id && payment.status === 'approved').reduce((sum, payment) => sum + Number(payment.total_amount || 0), 0);
     return { partner, earned, paid, remaining: earned - paid, units: ownItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0) };
-  }).sort((a, b) => b.remaining - a.remaining), [partners, items, payments]);
+  }).sort((a, b) => b.remaining - a.remaining), [partners, items, payments, activeSaleIds]);
 
   const selected = balances.find(row => row.partner.id === partnerId);
   const totalEarned = balances.reduce((sum, row) => sum + row.earned, 0);
