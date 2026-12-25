@@ -63,7 +63,7 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
     supabase.from('products').select('id, partner_id, product_name, status').order('created_at', { ascending: false }),
     supabase.from('stock_receipt_items').select('product_id, accepted_quantity'),
     supabase.from('sale_items').select('id, sale_id, product_id, partner_id, quantity, base_price, margin_amount, subtotal'),
-    supabase.from('sales').select('id, invoice_number, sale_date, total_amount').order('sale_date', { ascending: false }),
+    supabase.from('sales').select('id, invoice_number, sale_date, total_amount, status').order('sale_date', { ascending: false }),
   ]);
   const failed = [
     partnerRes.error ? 'Mitra UMKM' : '', productRes.error ? 'Produk' : '',
@@ -90,6 +90,8 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
   const dailyMap = new Map<string, DailySalesPoint>(dailySales.map(point => [point.dateKey, point] as [string, DailySalesPoint]));
   const recentSales: RecentSaleItem[] = [];
   for (const item of items) {
+    const sale = salesById.get(str(item.sale_id));
+    if (sale?.status !== 'completed') continue;
     const quantity = num(item.quantity);
     const partnerIncome = num(item.base_price) * quantity;
     const margin = num(item.margin_amount) * quantity;
@@ -98,7 +100,6 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
     totalPendapatanMitra += partnerIncome;
     totalMarginKoperasi += margin;
     stockByProduct.set(str(item.product_id), (stockByProduct.get(str(item.product_id)) ?? 0) - quantity);
-    const sale = salesById.get(str(item.sale_id));
     const saleDate = str(sale?.sale_date);
     const key = dateKey(saleDate);
     if (key && dailyMap.has(key)) {
