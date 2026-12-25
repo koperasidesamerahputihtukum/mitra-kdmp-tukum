@@ -213,7 +213,7 @@ export function AdminSalesPage() {
             return <tr key={sale.id}><td className="table-cell-primary">{sale.invoice_number}</td><td>{new Date(sale.sale_date).toLocaleString('id-ID')}</td><td>{lines.length ? lines.map(line => {
               const product = products.find(p => p.id === line.product_id);
               return `${product?.product_name ?? 'Produk'} × ${integer.format(line.quantity)}`;
-            }).join(', ') : '—'}</td><td>{sale.payment_method ?? '—'}</td><td>{sale.status === 'voided' ? 'Dibatalkan' : 'Selesai'}</td><td className="text-right tabular-nums">{money.format(Number(sale.total_amount || 0))}</td><td><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button type="button" className="admin-refresh-btn" onClick={() => printSale(sale)}>Cetak Nota</button>{sale.status === 'completed' && <button type="button" className="admin-refresh-btn" onClick={() => void correctSale(sale)} disabled={saving}>Koreksi</button>}</div></td></tr>;
+            }).join(', ') : '—'}</td><td>{sale.payment_method ?? '—'}</td><td className="text-right tabular-nums">{money.format(Number(sale.total_amount || 0))}</td><td>{sale.status === 'voided' ? 'Dibatalkan' : 'Selesai'}</td><td><div style={{display:'flex',gap:6,flexWrap:'wrap'}}><button type="button" className="admin-refresh-btn" onClick={() => printSale(sale)}>Cetak Nota</button>{sale.status === 'completed' && <button type="button" className="admin-refresh-btn" onClick={() => void correctSale(sale)} disabled={saving}>Koreksi</button>}</div></td></tr>;
           })}
         </tbody></table></div>}
       </article>}
