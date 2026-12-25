@@ -33,7 +33,7 @@ export function AdminPaymentsPage() {
   const loadData = useCallback(async () => {
     if (!supabase) { setNotice({ type: 'error', text: 'Koneksi Supabase belum tersedia.' }); setLoading(false); return; }
     setLoading(true);
-    const [partnerResult, itemResult, paymentResult, saleResult] = await Promise.all([
+    const [partnerResult, itemResult, saleResult, paymentResult] = await Promise.all([
       fetchAllPartners(),
       supabase.from('sale_items').select('id, sale_id, partner_id, quantity, base_price'),
       supabase.from('sales').select('id, status'),
