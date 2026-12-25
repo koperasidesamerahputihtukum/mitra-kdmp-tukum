@@ -66,10 +66,9 @@ function toPayload(values: ProductFormValues) {
 export async function saveProduct(values: ProductFormValues, productId?: string): Promise<ProductResult<ProductRecord>> {
   if (!supabase) return { ok: false, message: 'Konfigurasi Supabase belum tersedia.' };
   const payload = toPayload(values);
-  const query = productId
-    ? supabase.from('products').update(payload).eq('id', productId)
-    : supabase.from('products').insert({ ...payload, status: 'approved' });
-  const { data, error } = await query.select(PRODUCT_COLUMNS).single();
-  if (error) return { ok: false, message: mapError(error, productId ? 'memperbarui produk' : 'menambahkan produk') };
-  return { ok: true, data: data as ProductRecord };
+  const result = productId
+    ? await supabase.from('products').update(payload).eq('id', productId).select(PRODUCT_COLUMNS).single()
+    : await supabase.from('products').insert({ ...payload, status: 'approved' }).select(PRODUCT_COLUMNS).single();
+  if (result.error) return { ok: false, message: mapError(result.error, productId ? 'memperbarui produk' : 'menambahkan produk') };
+  return { ok: true, data: result.data as ProductRecord };
 }
