@@ -258,13 +258,13 @@
 }
 
 .form-input:hover {
-  border-color: #9bb0a4;
+  border-color: #c9ad70;
 }
 
 .form-input:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(21, 107, 66, 0.14);
+  box-shadow: 0 0 0 3px rgba(180, 35, 45, 0.13);
 }
 
 .form-input--error {
@@ -613,3 +613,9 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+
+/* Aksen emas pada identitas dan kartu autentikasi */
+.login-logo-frame{border:1px solid var(--color-accent-gold-border)}
+.login-card{border-top:3px solid var(--color-accent-gold)}
+.login-mobile-brand{border-bottom-color:var(--color-accent-gold-border)}
