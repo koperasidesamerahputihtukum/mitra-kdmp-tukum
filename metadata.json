@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Mitra UMKM KDMP Tukum",
+  "description": "Aplikasi pengelolaan produk titipan, stok, penjualan, pendapatan, dan pembayaran mitra UMKM Koperasi Desa Merah Putih (KDMP) Tukum.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

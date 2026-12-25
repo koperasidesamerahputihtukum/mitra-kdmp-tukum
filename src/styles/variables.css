@@ -1,0 +1,57 @@
+:root {
+  /* Palette utama hijau koperasi KDMP Tukum */
+  --color-primary: #156b42;
+  --color-primary-hover: #105534;
+  --color-primary-soft: #eaf4ee;
+  --color-primary-border: #bfd9cb;
+
+  /* Aksen sekunder selaras identitas merah putih koperasi */
+  --color-accent-red: #b31e24;
+
+  /* Netral sejuk */
+  --color-bg: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0f3f1;
+  --color-border: #dbe3de;
+  --color-border-strong: #c4d0c9;
+
+  /* Teks */
+  --color-text: #14221b;
+  --color-text-secondary: #43574d;
+  --color-text-muted: #60746a;
+
+  /* Status semantik */
+  --color-success: #156b42;
+  --color-warning: #a86408;
+  --color-danger: #b31e24;
+
+  /* Tipografi */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spasi & dimensi */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --container-max: 1120px;
+  --sidebar-width: 260px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Bayangan ringan (single-elevation) */
+  --shadow-sm: 0 1px 2px rgba(20, 34, 27, 0.05);
+
+  /* Transisi */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
