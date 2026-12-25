@@ -84,15 +84,46 @@ export function AdminReportsPage() {
   const productName = (id: string) => products.find(p => p.id === id)?.product_name ?? 'Produk';
   const saleById = useMemo(() => new Map(sales.map(s => [s.id, s])), [sales]);
 
-  const exportCsv = () => {
-    const rows = [['Tanggal', 'Invoice', 'Mitra', 'Produk', 'Jumlah', 'Nilai Penjualan', 'Hak Mitra', 'Margin KDMP']];
-    filteredItems.forEach(item => {
+  const exportExcel = () => {
+    const xml = (value: unknown) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const sheet = (name: string, rows: unknown[][]) => `<Worksheet ss:Name="${xml(name)}"><Table>${rows.map((row, index) => `<Row>${row.map(value => {
+      const numeric = typeof value === 'number' && Number.isFinite(value);
+      return `<Cell${index === 0 ? ' ss:StyleID="header"' : ''}><Data ss:Type="${numeric ? 'Number' : 'String'}">${xml(value)}</Data></Cell>`;
+    }).join('')}</Row>`).join('')}</Table></Worksheet>`;
+    const detailRows = [['Tanggal','Nomor Invoice','Nama Mitra','Nama Produk','Jumlah','Nilai Penjualan (Rp)','Hak Mitra (Rp)','Margin KDMP (Rp)'], ...filteredItems.map(item => {
       const sale = saleById.get(item.sale_id);
-      rows.push([sale?.sale_date.slice(0,10) ?? '', sale?.invoice_number ?? '', partnerName(item.partner_id), productName(item.product_id), String(item.quantity), String(item.subtotal), String(Number(item.base_price) * Number(item.quantity)), String(Number(item.margin_amount) * Number(item.quantity))]);
-    });
-    const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-    const link = document.createElement('a'); link.href = url; link.download = `laporan-penjualan-${startDate}-${endDate}.csv`; link.click(); URL.revokeObjectURL(url);
+      return [sale?.sale_date.slice(0,10) ?? '', sale?.invoice_number ?? '', partnerName(item.partner_id), productName(item.product_id), Number(item.quantity), Number(item.subtotal), Number(item.base_price) * Number(item.quantity), Number(item.margin_amount) * Number(item.quantity)];
+    })];
+    const partnerData = [['Mitra UMKM','Unit Terjual','Penjualan (Rp)','Hak Mitra (Rp)','Dibayar (Rp)','Selisih Periode (Rp)'], ...partnerRows.map(row => [row.partner.business_name,row.units,row.sales,row.earned,row.paid,row.remaining])];
+    const stockData = [['Produk','Mitra','Stok Diterima','Terjual','Stok Tersedia'], ...stockRows.map(row => [row.product.product_name,partnerName(row.product.partner_id),row.accepted,row.sold,row.available])];
+    const paymentData = [['Tanggal','Nomor Pembayaran','Mitra','Metode','Status','Jumlah (Rp)'], ...filteredPayments.map(p => [p.payment_date.slice(0,10),p.payment_number,partnerName(p.partner_id),p.payment_method ?? '',p.status,Number(p.total_amount)])];
+    const summary = [['LAPORAN KDMP TUKUM'],['Periode',startDate + ' s.d. ' + endDate],['Nilai Penjualan (Rp)',totals.sales],['Hak Pendapatan Mitra (Rp)',totals.partnerIncome],['Margin Koperasi (Rp)',totals.margin],['Pembayaran Disahkan (Rp)',totals.paid],['Unit Terjual',totals.units],[],['Catatan','Posisi stok adalah kondisi saat ini. Selisih periode bukan saldo utang keseluruhan.']];
+    const workbook = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#174A35" ss:Pattern="Solid"/></Style></Styles>${sheet('Ringkasan',summary)}${sheet('Rincian Penjualan',detailRows)}${sheet('Rekap Mitra',partnerData)}${sheet('Posisi Stok',stockData)}${sheet('Pembayaran',paymentData)}</Workbook>`;
+    const url = URL.createObjectURL(new Blob([workbook], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+    const link = document.createElement('a'); link.href = url; link.download = `Laporan-KDMP-Tukum-${startDate}-${endDate}.xls`; link.click(); URL.revokeObjectURL(url);
+  };
+
+  const exportPdf = () => {
+    const esc = (value: unknown) => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    const table = (title: string, headers: string[], rows: unknown[][]) => `<h2>${esc(title)}</h2><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row => `<tr>${row.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">Tidak ada data</td></tr>`}</tbody></table>`;
+    const detail = filteredItems.map(item => { const sale = saleById.get(item.sale_id); return [sale?.sale_date.slice(0,10) ?? '-',sale?.invoice_number ?? '-',productName(item.product_id),partnerName(item.partner_id),number.format(item.quantity),money.format(Number(item.subtotal)),money.format(Number(item.base_price)*Number(item.quantity)),money.format(Number(item.margin_amount)*Number(item.quantity))]; });
+    const partnersData = partnerRows.map(row => [row.partner.business_name,number.format(row.units),money.format(row.sales),money.format(row.earned),money.format(row.paid),money.format(row.remaining)]);
+    const stockData = stockRows.map(row => [row.product.product_name,partnerName(row.product.partner_id),number.format(row.accepted),number.format(row.sold),number.format(row.available)]);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Laporan KDMP Tukum</title><style>
+      @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#24352d;margin:0}
+      header{border-bottom:4px solid #174a35;padding:0 0 12px;margin-bottom:16px}h1{font-size:23px;color:#174a35;margin:0 0 5px}header p{margin:3px 0;color:#52645a}
+      .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:15px 0}.card{border:1px solid #d8e2dc;border-radius:7px;padding:10px}.card span{display:block;color:#627268;font-size:9px}.card strong{display:block;font-size:14px;margin-top:5px;color:#174a35}
+      h2{font-size:13px;color:#174a35;margin:18px 0 7px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th{background:#174a35;color:white;text-align:left}th,td{border:1px solid #d7dfda;padding:6px 7px;font-size:9px}tr:nth-child(even) td{background:#f3f7f4}.note{margin-top:14px;color:#65736b;font-size:9px}
+      </style></head><body><header><h1>KOPERASI DESA MERAH PUTIH TUKUM</h1><p>LAPORAN OPERASIONAL DAN KEUANGAN</p><p>Periode: ${esc(startDate)} sampai ${esc(endDate)} · Dicetak: ${new Date().toLocaleString('id-ID')}</p></header>
+      <div class="cards">${[['Nilai Penjualan',money.format(totals.sales)],['Hak Pendapatan Mitra',money.format(totals.partnerIncome)],['Margin Koperasi',money.format(totals.margin)],['Pembayaran Disahkan',money.format(totals.paid)],['Unit Terjual',number.format(totals.units)]].map(([a,b]) => `<div class="card"><span>${a}</span><strong>${b}</strong></div>`).join('')}</div>
+      ${table('Rekap per Mitra',['Mitra','Unit','Penjualan','Hak Mitra','Dibayar','Selisih Periode'],partnersData)}
+      ${table('Rincian Penjualan',['Tanggal','Invoice','Produk','Mitra','Qty','Nilai Jual','Hak Mitra','Margin'],detail)}
+      ${table('Posisi Stok Saat Ini',['Produk','Mitra','Diterima','Terjual','Tersedia'],stockData)}
+      <p class="note">Catatan: Selisih periode adalah hak mitra dari penjualan periode terpilih dikurangi pembayaran disahkan pada periode yang sama. Posisi stok menunjukkan kondisi saat ini.</p>
+      <script>window.onload=()=>window.print();</script></body></html>`;
+    const popup = window.open('', '_blank');
+    if (!popup) { window.alert('Izinkan pop-up untuk membuat PDF, lalu pilih Simpan sebagai PDF.'); return; }
+    popup.document.open(); popup.document.write(html); popup.document.close();
   };
 
   return <section className="stock-module">
@@ -105,7 +136,7 @@ export function AdminReportsPage() {
       <div className="stock-form">
         <label className="stock-field"><span>Dari Tanggal</span><input type="date" value={startDate} max={endDate} onChange={e => setStartDate(e.target.value)}/></label>
         <label className="stock-field"><span>Sampai Tanggal</span><input type="date" value={endDate} min={startDate} max={today} onChange={e => setEndDate(e.target.value)}/></label>
-        <div className="stock-form-actions"><button type="button" className="module-placeholder-btn" onClick={exportCsv} disabled={loading || filteredItems.length === 0}><Download size={16}/> Ekspor Penjualan CSV</button></div>
+        <div className="stock-form-actions"><button type="button" className="module-placeholder-btn" onClick={exportExcel} disabled={loading || !validRange}><Download size={16}/> Ekspor Excel</button><button type="button" className="module-placeholder-btn" onClick={exportPdf} disabled={loading || !validRange}><FileText size={16}/> Cetak / Simpan PDF</button></div>
       </div>
       {!validRange && <p className="stock-notice stock-notice--error">Rentang tanggal tidak valid.</p>}
     </article>
