@@ -88,9 +88,9 @@ export default function App() {
         supabase.from('umkm_partners').select('business_name,owner_name').eq('user_id', user.id).maybeSingle(),
       ]);
       if (cancelled || !adminPhone || !partner) return;
-      const digits = String(adminPhone).replace(/\\D/g, '');
+      const digits = String(adminPhone).replace(/\D/g, '');
       const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
-      const message = `Halo Admin KDMP Tukum, saya ${partner.owner_name} dari usaha ${partner.business_name}. Saya telah menyelesaikan pendaftaran sebagai Mitra UMKM melalui sistem Mitra UMKM KDMP Tukum. Mohon verifikasi dan persetujuan akun saya. Terima kasih.\\n\\nEmail akun: ${user.email}\\nSalam, ${partner.owner_name}`;
+      const message = `Halo Admin KDMP Tukum, saya ${partner.owner_name} dari usaha ${partner.business_name}. Saya telah menyelesaikan pendaftaran sebagai Mitra UMKM melalui sistem Mitra UMKM KDMP Tukum. Mohon verifikasi dan persetujuan akun saya. Terima kasih.\n\nEmail akun: ${user.email}\nSalam, ${partner.owner_name}`;
       setPendingWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
     };
     void loadPendingWhatsapp();
