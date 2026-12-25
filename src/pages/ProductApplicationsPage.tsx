@@ -141,7 +141,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
     {!adminMode && whatsappUrl && <div className="stock-notice stock-notice--success" role="status">
       <CheckCircle2 size={17}/>
       <span>Pengajuan sudah tersimpan. Klik untuk mengirim pemberitahuan kepada Admin KDMP melalui WhatsApp.</span>
-      <a className="btn-primary" href={whatsappUrl} target="_blank" rel="noreferrer">Kirim Notifikasi via WhatsApp</a>
+      <a className="btn-primary" href={whatsappUrl} target="_blank" rel="noreferrer">Buka WhatsApp & Kirim Pesan</a>
     </div>}
 
     {!adminMode && <form className="pa-form" onSubmit={submit}>
@@ -156,7 +156,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
           {photoPreview && <img className="pa-preview" src={photoPreview} alt="Pratinjau foto produk"/>}
         </div>
       </div>
-      <div className="pa-form-footer"><span>Foto asli maksimal 10 MB. Foto yang tersimpan ditargetkan sekitar 100–200 KB.</span><button type="submit" className="btn-primary" disabled={saving}><Send size={15}/>{saving?'Mengirim...':'Kirim Pengajuan'}</button></div>
+      <div className="pa-form-footer"><span>Foto asli maksimal 10 MB. Foto yang tersimpan ditargetkan sekitar 100–200 KB.</span><button type="submit" className="btn-primary" disabled={saving}><Send size={15}/>{saving?'Mengirim...':'Selesaikan Pengajuan'}</button></div>
     </form>}
 
     <div className="dashboard-panel">
