@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LogOut, RefreshCw, Wallet, ShoppingBag, Printer, AlertCircle } from 'lucide-react';
+import { LogOut, RefreshCw, Wallet, ShoppingBag, Printer, AlertCircle, LayoutDashboard, ClipboardList, Package, ReceiptText, UserRound, HandCoins } from 'lucide-react';
 import { APP_INFO } from '../config/navigation';
 import { supabase } from '../lib/supabase';
 import type { AuthenticatedUser } from '../types/app';
@@ -22,6 +22,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activeMenu, setActiveMenu] = useState<'beranda' | 'pengajuan' | 'produk' | 'penjualan' | 'pendapatan' | 'profil'>('beranda');
 
   const loadData = useCallback(async () => {
     if (!supabase) { setError('Koneksi Supabase belum tersedia.'); setLoading(false); return; }
@@ -69,27 +70,38 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
         <div className="stock-heading"><div><p className="login-card-kicker">Informasi Mitra · Hanya Lihat</p><h1 className="stock-page-title">{partner?.business_name ?? 'Dashboard Mitra'}</h1><p className="stock-page-desc">{partner ? `Pemilik: ${partner.owner_name} · Status: ${partner.status}` : 'Ringkasan penjualan dan pembayaran usaha Anda.'}</p></div>
           <div className="mitra-heading-actions"><button type="button" className="admin-refresh-btn" onClick={printReport}><Printer size={15}/> Cetak / Simpan PDF</button><button type="button" className="admin-refresh-btn" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> {loading ? 'Memuat...' : 'Muat Ulang'}</button></div>
         </div>
+        <nav className="mitra-menu" aria-label="Menu dashboard mitra">
+          {[
+            { id: 'beranda', label: 'Beranda', icon: <LayoutDashboard size={17}/> },
+            { id: 'pengajuan', label: 'Pengajuan Produk', icon: <ClipboardList size={17}/> },
+            { id: 'produk', label: 'Produk Saya', icon: <Package size={17}/> },
+            { id: 'penjualan', label: 'Riwayat Penjualan', icon: <ReceiptText size={17}/> },
+            { id: 'pendapatan', label: 'Pendapatan & Pembayaran', icon: <HandCoins size={17}/> },
+            { id: 'profil', label: 'Profil Usaha', icon: <UserRound size={17}/> },
+          ].map(item => <button key={item.id} type="button" className={`mitra-menu-btn ${activeMenu === item.id ? 'mitra-menu-btn--active' : ''}`} onClick={() => setActiveMenu(item.id as typeof activeMenu)}>{item.icon}<span>{item.label}</span></button>)}
+        </nav>
         {error && <div className="stock-notice stock-notice--error" role="alert"><AlertCircle size={17}/><span>{error}</span></div>}
-        <div className="stock-summary">
+        {activeMenu === 'beranda' && <div className="stock-summary">
           <article className="kpi-card"><span className="kpi-card-label">Total Nilai Penjualan</span><strong className="kpi-card-value">{money.format(totalSales)}</strong><span className="kpi-card-note">Nilai produk terjual</span></article>
           <article className="kpi-card"><span className="kpi-card-label">Produk Terjual</span><strong className="kpi-card-value">{count.format(units)} unit</strong><span className="kpi-card-note">Jumlah seluruh produk terjual</span></article>
           <article className="kpi-card"><span className="kpi-card-label">Hak Pendapatan</span><strong className="kpi-card-value">{money.format(earned)}</strong><span className="kpi-card-note">Berdasarkan harga dasar produk</span></article>
           <article className="kpi-card"><span className="kpi-card-label">Sudah Dibayarkan</span><strong className="kpi-card-value">{money.format(paid)}</strong><span className="kpi-card-note">Pembayaran disahkan</span></article>
           <article className="kpi-card"><span className="kpi-card-label">Sisa Hak Pendapatan</span><strong className="kpi-card-value">{money.format(balance)}</strong><span className="kpi-card-note">Hak pendapatan dikurangi pembayaran</span></article>
         </div>
-        <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Informasi Usaha</h2><p className="dashboard-panel-subtitle">Data profil usaha yang tercatat di koperasi.</p></div></header>
+        {activeMenu === 'profil' && <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Informasi Usaha</h2><p className="dashboard-panel-subtitle">Data profil usaha yang tercatat di koperasi.</p></div></header>
           {partner ? <div className="session-detail-list"><div className="session-detail-row"><span className="session-detail-label">Nama Usaha</span><span className="session-detail-value">{partner.business_name}</span></div><div className="session-detail-row"><span className="session-detail-label">Pemilik</span><span className="session-detail-value">{partner.owner_name}</span></div><div className="session-detail-row"><span className="session-detail-label">Jenis Usaha</span><span className="session-detail-value">{partner.business_type ?? '—'}</span></div><div className="session-detail-row"><span className="session-detail-label">Alamat</span><span className="session-detail-value">{partner.address ?? '—'}</span></div><div className="session-detail-row"><span className="session-detail-label">Email Akun</span><span className="session-detail-value">{user.email}</span></div></div> : <div className="empty-state">Memuat profil...</div>}
-        </article>
-        <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Daftar Produk</h2><p className="dashboard-panel-subtitle">Produk milik Anda yang terdaftar pada koperasi.</p></div></header>
+        </article>}
+        {activeMenu === 'produk' && <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Daftar Produk</h2><p className="dashboard-panel-subtitle">Produk milik Anda yang terdaftar pada koperasi.</p></div></header>
           {loading ? <div className="empty-state">Memuat produk...</div> : products.length === 0 ? <div className="empty-state">Belum ada produk terdaftar.</div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Produk</th><th>Status</th><th className="text-right">Harga Dasar</th><th className="text-right">Harga Jual</th></tr></thead><tbody>{products.map(p => <tr key={p.id}><td className="table-cell-primary">{p.product_name}</td><td>{p.status}</td><td className="text-right">{money.format(Number(p.base_price))}</td><td className="text-right">{money.format(Number(p.consumer_price))}</td></tr>)}</tbody></table></div>}
         </article>
-        {partner && <ProductApplicationsPage partnerId={partner.id} />}
-        <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Rincian Produk Terjual</h2><p className="dashboard-panel-subtitle">Catatan penjualan produk titipan Anda.</p></div></header>
+        {activeMenu === 'pengajuan' && partner && <ProductApplicationsPage partnerId={partner.id} />}
+        {activeMenu === 'penjualan' && <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Rincian Produk Terjual</h2><p className="dashboard-panel-subtitle">Catatan penjualan produk titipan Anda.</p></div></header>
           {loading ? <div className="empty-state">Memuat penjualan...</div> : activeItems.length === 0 ? <div className="empty-state"><ShoppingBag size={22}/><p>Belum ada produk terjual.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Nomor Transaksi</th><th>Produk</th><th className="text-right">Jumlah</th><th className="text-right">Hak Pendapatan</th></tr></thead><tbody>{activeItems.slice().sort((a,b)=>(saleMap.get(b.sale_id)?.sale_date ?? '').localeCompare(saleMap.get(a.sale_id)?.sale_date ?? '')).map(item => {const sale=saleMap.get(item.sale_id);return <tr key={item.id}><td>{sale?.sale_date ? new Date(sale.sale_date).toLocaleDateString('id-ID') : '—'}</td><td className="table-cell-primary">{sale?.invoice_number ?? '—'}</td><td>{productMap.get(item.product_id) ?? 'Produk'}</td><td className="text-right">{count.format(item.quantity)}</td><td className="text-right">{money.format(Number(item.base_price)*Number(item.quantity))}</td></tr>;})}</tbody></table></div>}
-        </article>
-        <article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Riwayat Pembayaran</h2><p className="dashboard-panel-subtitle">Daftar pembayaran hak pendapatan yang diproses koperasi.</p></div></header>
+        </article>}
+        {activeMenu === 'pendapatan' && <><div className="stock-summary mitra-income-summary"><article className="kpi-card"><span className="kpi-card-label">Hak Pendapatan</span><strong className="kpi-card-value">{money.format(earned)}</strong><span className="kpi-card-note">Berdasarkan harga dasar produk</span></article><article className="kpi-card"><span className="kpi-card-label">Sudah Dibayarkan</span><strong className="kpi-card-value">{money.format(paid)}</strong><span className="kpi-card-note">Pembayaran disahkan</span></article><article className="kpi-card"><span className="kpi-card-label">Sisa Hak Pendapatan</span><strong className="kpi-card-value">{money.format(balance)}</strong><span className="kpi-card-note">Hak pendapatan dikurangi pembayaran</span></article></div><article className="dashboard-panel"><header className="dashboard-panel-header"><div><h2 className="dashboard-panel-title">Riwayat Pembayaran</h2><p className="dashboard-panel-subtitle">Daftar pembayaran hak pendapatan yang diproses koperasi.</p></div></header>
           {loading ? <div className="empty-state">Memuat pembayaran...</div> : payments.length === 0 ? <div className="empty-state"><Wallet size={22}/><p>Belum ada pembayaran tercatat.</p></div> : <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Nomor Pembayaran</th><th>Metode</th><th>Status</th><th className="text-right">Jumlah</th></tr></thead><tbody>{payments.map(p => <tr key={p.id}><td>{new Date(p.payment_date).toLocaleDateString('id-ID')}</td><td className="table-cell-primary">{p.payment_number}</td><td>{p.payment_method ?? '—'}</td><td>{p.status === 'approved' ? 'Disahkan' : p.status === 'pending' ? 'Menunggu' : 'Ditolak'}</td><td className="text-right">{money.format(Number(p.total_amount))}</td></tr>)}</tbody></table></div>}
         </article>
+        </>}
         <p className="stock-page-desc">Informasi ini hanya menampilkan data usaha yang terhubung dengan akun mitra Anda. Jika ada perbedaan catatan, silakan hubungi petugas KDMP Tukum.</p>
       </section>
       <button type="button" className="session-logout-btn" onClick={onLogout} disabled={isLoggingOut}><LogOut size={16}/><span>{isLoggingOut ? 'Keluar...' : 'Keluar'}</span></button>
@@ -100,6 +112,11 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard .stock-heading .login-card-kicker{color:#156b42;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .mitra-dashboard .stock-page-title{font-size:clamp(22px,3vw,29px);letter-spacing:-.03em;color:#173d2b}
 .mitra-dashboard .stock-page-desc{line-height:1.6}
+.mitra-menu{display:flex;gap:7px;padding:7px;border:1px solid #d7e5dc;border-radius:14px;background:#fff;overflow-x:auto;scrollbar-width:thin}
+.mitra-menu-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:#53685c;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .16s ease}
+.mitra-menu-btn:hover{background:#f0f7f2;color:#20583a}
+.mitra-menu-btn--active{background:#e8f4ec;border-color:#c6dfce;color:#17623b;box-shadow:0 2px 6px rgba(21,107,66,.07)}
+.mitra-income-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mitra-dashboard .stock-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .mitra-dashboard .kpi-card{position:relative;min-height:132px;justify-content:space-between;overflow:hidden;border:1px solid #dce8e0;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f7fbf8 100%);box-shadow:0 3px 12px rgba(20,55,35,.055);transition:transform .18s ease,box-shadow .18s ease}
 .mitra-dashboard .kpi-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#278052}
@@ -130,7 +147,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard .stock-notice--error{border-radius:12px}
 .mitra-dashboard>.session-logout-btn{align-self:flex-end;max-width:180px;border-radius:10px}
 @media(max-width:800px){.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.mitra-dashboard{padding:16px 12px 26px;gap:16px}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch;padding:18px 16px}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.02rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:3px;padding:11px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:15px 16px}.mitra-dashboard>.session-logout-btn{align-self:stretch;max-width:none}}
+@media(max-width:600px){.mitra-dashboard{padding:16px 12px 26px;gap:16px}.mitra-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.mitra-menu-btn{justify-content:flex-start;padding:0 10px;font-size:11.5px}.mitra-income-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch;padding:18px 16px}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.02rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:3px;padding:11px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:15px 16px}.mitra-dashboard>.session-logout-btn{align-self:stretch;max-width:none}}
 @media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}.mitra-dashboard .stock-heading,.mitra-dashboard .dashboard-panel-header{background:white!important}}`}</style>
   </div>;
 }
