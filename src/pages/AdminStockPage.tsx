@@ -61,7 +61,8 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
       fetchActiveProductPartners(),
       supabase.from('stock_receipts').select('id, partner_id, receipt_number, receipt_date, notes, created_at').order('receipt_date', { ascending: false }),
       supabase.from('stock_receipt_items').select('id, receipt_id, product_id, quantity, accepted_quantity, notes, created_at').order('created_at', { ascending: false }),
-      supabase.from('sale_items').select('product_id, quantity'),
+      supabase.from('sale_items').select('product_id, quantity, sale_id'),
+      supabase.from('sales').select('id, status'),
     ]);
     if (!productResult.ok) setNotice({ type: 'error', text: productResult.message });
     else setProducts(productResult.data.filter((product) => product.status === 'approved'));
@@ -72,7 +73,11 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     if (itemResult.error) setNotice({ type: 'error', text: `Gagal memuat rincian stok. ${itemResult.error.message}` });
     else setItems((itemResult.data ?? []) as ReceiptItemRecord[]);
     if (soldResult.error) setNotice({ type: 'error', text: `Gagal memuat jumlah penjualan. ${soldResult.error.message}` });
-    else setSoldItems((soldResult.data ?? []) as { product_id: string; quantity: number }[]);
+    else {
+      const activeIds = new Set((saleStatusResult.data ?? []).filter((sale: {id:string;status:string}) => sale.status === 'completed').map((sale: {id:string}) => sale.id));
+      setSoldItems((soldResult.data ?? []).filter((item: {sale_id:string}) => activeIds.has(item.sale_id)) as { product_id: string; quantity: number }[]);
+    }
+    if (saleStatusResult.error) setNotice({ type: 'error', text: `Gagal memuat status penjualan. ${saleStatusResult.error.message}` });
     setLoading(false);
   }, []);
 
