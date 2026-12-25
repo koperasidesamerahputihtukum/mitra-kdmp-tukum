@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeft,
   Boxes,
   Clock,
   Info,
@@ -39,51 +38,6 @@ interface AdminDashboardPageProps {
   onLogout: () => Promise<void>;
   isLoggingOut: boolean;
 }
-
-const MODULE_DESCRIPTIONS: Record<
-  Exclude<AdminMenuKey, 'dashboard' | 'mitra'>,
-  { stage: string; description: string }
-> = {
-  pengajuan_produk: {
-    stage: 'Tahap 6',
-    description: 'Modul untuk menerima, meninjau, menyurvei, dan memutuskan pengajuan produk dari mitra UMKM.',
-  },
-  produk: {
-    stage: 'Tahap 6',
-    description:
-      'Modul untuk mencatat produk titipan beserta harga dasar UMKM, margin koperasi, dan harga jual konsumen.',
-  },
-  stok: {
-    stage: 'Tahap 6',
-    description:
-      'Modul untuk memantau persediaan stok setiap produk UMKM yang tersedia di KDMP Tukum.',
-  },
-  penerimaan: {
-    stage: 'Tahap 6',
-    description:
-      'Modul untuk mencatat barang yang diterima dan dititipkan oleh Mitra UMKM ke koperasi.',
-  },
-  penjualan: {
-    stage: 'Tahap 7',
-    description:
-      'Modul untuk mencatat transaksi penjualan dengan rincian harga terkunci pada setiap transaksi.',
-  },
-  pendapatan: {
-    stage: 'Tahap 8',
-    description:
-      'Modul untuk memantau saldo hak pendapatan mitra beserta ketentuan minimal 3 hari kerja.',
-  },
-  pembayaran: {
-    stage: 'Tahap 8',
-    description:
-      'Modul untuk mencatat pembayaran tunai, transfer bank, atau kesepakatan lainnya kepada mitra.',
-  },
-  laporan: {
-    stage: 'Tahap 10',
-    description:
-      'Modul untuk melihat dan merekap laporan stok, penjualan, margin koperasi, dan pembayaran mitra.',
-  },
-};
 
 export function AdminDashboardPage({
   user,
@@ -524,27 +478,7 @@ export function AdminDashboardPage({
             <AdminPaymentsPage />
           ) : activeMenu === 'laporan' ? (
             <AdminReportsPage />
-          ) : (
-            <section className="module-placeholder-card">
-              <p className="module-placeholder-kicker">
-                {MODULE_DESCRIPTIONS[activeMenu].stage} · Belum Diaktifkan
-              </p>
-              <h2 className="module-placeholder-title">{activeMenuLabel}</h2>
-              <p className="module-placeholder-desc">
-                {MODULE_DESCRIPTIONS[activeMenu].description} Saat ini fokus
-                pengerjaan berada pada Dashboard utama (Tahap 4) dan Data Mitra
-                UMKM (Tahap 5).
-              </p>
-              <button
-                type="button"
-                className="module-placeholder-btn"
-                onClick={() => setActiveMenu('dashboard')}
-              >
-                <ArrowLeft size={16} aria-hidden="true" />
-                <span>Kembali ke Dashboard</span>
-              </button>
-            </section>
-          )}
+          ) : null}
         </main>
       </div>
     </div>
