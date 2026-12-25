@@ -175,10 +175,14 @@ export function LoginPage({
       setPassword('');
       setShowPassword(false);
       onLoginSuccess(verification.user);
-    } catch {
+    } catch (caughtError) {
       await safeSignOut();
+      const detail = caughtError instanceof Error ? caughtError.message : String(caughtError);
+      console.error('Kesalahan proses autentikasi:', caughtError);
       setFormError(
-        'Terjadi kendala saat menghubungi layanan autentikasi. Silakan coba lagi.'
+        mode === 'register'
+          ? `Pendaftaran gagal: ${detail || 'Terjadi kesalahan yang tidak diketahui.'}`
+          : 'Terjadi kendala saat menghubungi layanan autentikasi. Silakan coba lagi.'
       );
     } finally {
       setIsSubmitting(false);
