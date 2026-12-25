@@ -73,6 +73,7 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
     <main className="session-main mitra-dashboard">
       <section className="stock-module">
         <div className="stock-heading"><div><p className="login-card-kicker">Informasi Mitra · Hanya Lihat</p><h1 className="stock-page-title">{partner?.business_name ?? 'Dashboard Mitra'}</h1><p className="stock-page-desc">{partner ? `Pemilik: ${partner.owner_name} · Status: ${partner.status}` : 'Ringkasan penjualan dan pembayaran usaha Anda.'}</p></div>
+          <span className="mitra-hero-illustration" aria-hidden="true">🏪</span>
           <div className="mitra-heading-actions"><button type="button" className="admin-refresh-btn" onClick={printReport}><Printer size={15}/> Cetak / Simpan PDF</button><button type="button" className="admin-refresh-btn" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> {loading ? 'Memuat...' : 'Muat Ulang'}</button></div>
         </div>
         <nav className="mitra-menu" aria-label="Menu dashboard mitra">
@@ -167,6 +168,11 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard{max-width:1240px;padding-top:30px;gap:24px}
 .mitra-dashboard .stock-heading{position:relative;isolation:isolate;overflow:hidden;min-height:154px;padding:28px 30px;border:1px solid #e7d7ad;border-left:5px solid #b4232d;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fff8f5 58%,#fbf3df 100%);box-shadow:0 12px 32px rgba(87,48,37,.07)}
 .mitra-dashboard .stock-heading:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:5%;top:-125px;border:1px solid rgba(189,150,59,.25);border-radius:50%;box-shadow:0 0 0 18px rgba(189,150,59,.045),0 0 0 38px rgba(189,150,59,.035)}
+.mitra-dashboard .mitra-hero-illustration{position:absolute;right:29%;bottom:10px;z-index:0;font-size:76px;line-height:1;opacity:.88;filter:drop-shadow(0 8px 7px rgba(120,72,32,.13));pointer-events:none;user-select:none}
+.mitra-dashboard .stock-heading:before{content:"✦  ·  ✧";position:absolute;right:8%;top:17px;color:#bd963b;font-size:23px;letter-spacing:9px;opacity:.75;pointer-events:none}
+.mitra-dashboard .stock-heading>*{position:relative;z-index:1}
+.mitra-dashboard .stock-heading .mitra-hero-illustration{z-index:0}
+@media(max-width:700px){.mitra-dashboard .mitra-hero-illustration{right:13px;bottom:12px;font-size:43px;opacity:.22}.mitra-dashboard .stock-heading:before{right:12px;top:8px;font-size:17px;letter-spacing:5px}}
 .mitra-dashboard .stock-heading .login-card-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:9px;padding:6px 10px;border:1px solid #ead9b3;border-radius:999px;background:#fffaf0;color:#9a762d;font-size:10.5px;letter-spacing:.12em}
 .mitra-dashboard .stock-page-title{font-size:clamp(25px,3.2vw,34px);font-weight:800;letter-spacing:-.045em;color:#61232a;line-height:1.15}
 .mitra-dashboard .stock-page-desc{color:#776c65;font-size:13px}
