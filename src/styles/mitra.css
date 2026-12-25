@@ -151,7 +151,7 @@
 .search-box-input:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(21, 107, 66, 0.14);
+  box-shadow: 0 0 0 3px rgba(180, 35, 45, 0.13);
 }
 
 .status-filter-group {
@@ -445,7 +445,7 @@
 .form-textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(21, 107, 66, 0.14);
+  box-shadow: 0 0 0 3px rgba(180, 35, 45, 0.13);
 }
 
 .form-textarea--error {
@@ -588,3 +588,8 @@
     padding-right: var(--space-4);
   }
 }
+
+
+/* Aksen emas pendamping identitas KDMP */
+.partners-summary-bar,.modal-card{border-color:var(--color-accent-gold-border)}
+.modal-header{border-bottom-color:var(--color-accent-gold-border)}
