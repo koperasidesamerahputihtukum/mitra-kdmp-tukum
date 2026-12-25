@@ -885,3 +885,40 @@
     max-height: calc(100vh - 20px);
   }
 }
+
+
+/* Modul Persediaan Stok dan Penerimaan Barang */
+.stock-module { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.stock-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.stock-page-title { font-size: 21px; font-weight: 700; color: var(--color-text); }
+.stock-page-desc { margin-top: 4px; color: var(--color-text-muted); font-size: 13.5px; line-height: 1.5; }
+.stock-tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); overflow-x: auto; }
+.stock-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.stock-tab:hover { background: var(--color-surface-subtle); }
+.stock-tab--active { background: var(--color-primary-soft); color: var(--color-primary); border-color: var(--color-primary-border); }
+.stock-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--color-primary-border); border-radius: var(--radius-md); font-size: 13px; line-height: 1.5; }
+.stock-notice--success { color: var(--color-primary); background: var(--color-primary-soft); }
+.stock-notice--error { color: var(--color-danger); background: #fff8f8; border-color: #e7c5c5; }
+.stock-notice button { margin-left: auto; border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer; line-height: 1; }
+.stock-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.stock-summary .kpi-card { gap: var(--space-2); }
+.stock-table { min-width: 760px; }
+.stock-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding: var(--space-5); }
+.stock-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--color-text-secondary); font-size: 13px; font-weight: 600; }
+.stock-field input, .stock-field select, .stock-field textarea { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 400; }
+.stock-field textarea { resize: vertical; }
+.stock-field input:focus, .stock-field select:focus, .stock-field textarea:focus { outline: 2px solid var(--color-primary-border); border-color: var(--color-primary); }
+.stock-field small { color: var(--color-danger); font-weight: 400; }
+.stock-field--wide { grid-column: 1 / -1; }
+.stock-product-hint { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 13px; }
+.stock-form-actions { display: flex; justify-content: flex-end; }
+.stock-form-actions button:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .stock-heading { align-items: flex-start; }
+  .stock-heading .admin-refresh-btn { flex-shrink: 0; }
+  .stock-summary, .stock-form { grid-template-columns: 1fr; }
+  .stock-field--wide { grid-column: auto; }
+  .stock-tabs { margin-right: -2px; }
+  .stock-tab { padding: 0 11px; font-size: 12px; }
+  .stock-form { padding: var(--space-4); }
+}
