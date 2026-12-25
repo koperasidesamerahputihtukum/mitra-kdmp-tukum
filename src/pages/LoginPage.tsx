@@ -47,6 +47,8 @@ export function LoginPage({
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registeredUser, setRegisteredUser] = useState<AuthenticatedUser | null>(null);
+  const [registrationWhatsappUrl, setRegistrationWhatsappUrl] = useState('');
 
   const displayedError = formError || externalError;
 
@@ -150,9 +152,22 @@ export function LoginPage({
           setFormError(verification.message);
           return;
         }
+        const { data: adminContact } = await supabase
+          .from('admin_contact_profile')
+          .select('phone,admin_name,organization_name')
+          .eq('id', 1)
+          .maybeSingle();
+        if (adminContact?.phone) {
+          const digits = String(adminContact.phone).replace(/\D/g, '');
+          const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
+          const message = `Halo ${adminContact.admin_name || 'Admin KDMP Tukum'}, saya ${ownerName.trim()} dari usaha ${businessName.trim()}. Saya telah menyelesaikan pendaftaran sebagai Mitra UMKM melalui sistem ${adminContact.organization_name || 'KDMP Tukum'}. Mohon verifikasi dan persetujuan akun saya. Terima kasih.\n\nEmail akun: ${trimmedEmail.toLowerCase()}\nSalam, ${ownerName.trim()}`;
+          setRegistrationWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
+        } else {
+          setRegistrationWhatsappUrl('');
+        }
         setPassword('');
         setShowPassword(false);
-        onLoginSuccess(verification.user);
+        setRegisteredUser(verification.user);
         return;
       }
 
@@ -265,7 +280,20 @@ export function LoginPage({
               {mode === 'register' ? 'Isi data usaha dan buat akun untuk bergabung sebagai mitra.' : 'Pilih identitas akun Anda lalu masukkan email dan password yang terdaftar.'}
             </p>
           </header>
+          {registeredUser ? (
+            <div className="login-success-panel" role="status">
+              <h3>Pendaftaran Berhasil!</h3>
+              <p>Terima kasih, <strong>{ownerName}</strong>. Data usaha <strong>{businessName}</strong> sudah tercatat. Silakan kirim pemberitahuan kepada Admin KDMP melalui WhatsApp agar pendaftaran Anda segera diperiksa.</p>
+              {registrationWhatsappUrl ? (
+                <a className="login-submit-btn" href={registrationWhatsappUrl} target="_blank" rel="noreferrer">Hubungi Admin via WhatsApp</a>
+              ) : (
+                <p className="login-note">Nomor WhatsApp admin belum diatur. Pendaftaran Anda tetap tersimpan; silakan hubungi Admin KDMP secara langsung.</p>
+              )}
+              <button type="button" className="login-text-button" onClick={() => onLoginSuccess(registeredUser)}>Lanjut ke Dashboard Mitra</button>
+            </div>
+          ) : null}
 
+          {!registeredUser && <>
           {mode === 'login' && <><span id="role-group-label" className="role-selector-label">
             Identitas Pengguna
           </span>
@@ -434,6 +462,7 @@ export function LoginPage({
             {mode === 'register' ? 'Setelah mendaftar, akun dapat langsung digunakan untuk login. Dashboard mitra akan terbuka setelah disetujui Admin KDMP.' : <>Belum memiliki akun mitra? <button type="button" className="login-text-button" onClick={() => { setMode('register'); setRole('mitra_umkm'); clearErrors(); }}>Daftar Mitra UMKM</button></>}
             {mode === 'register' && <> Sudah punya akun? <button type="button" className="login-text-button" onClick={() => { setMode('login'); clearErrors(); }}>Masuk di sini</button></>}
           </p>
+          </>}
         </section>
       </main>
     </div>
