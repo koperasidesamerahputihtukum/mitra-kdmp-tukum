@@ -42,11 +42,6 @@ export async function fetchActiveProductPartners(): Promise<ProductResult<UmkmPa
   return { ok: true, data: (data ?? []) as UmkmPartner[] };
 }
 
-function calculateConsumerPrice(basePrice: number, marginType: 'fixed' | 'percentage', marginValue: number): number {
-  const margin = marginType === 'percentage' ? basePrice * marginValue / 100 : marginValue;
-  return Math.round(basePrice + margin);
-}
-
 function toPayload(values: ProductFormValues) {
   const basePrice = Number(values.base_price);
   const marginValue = Number(values.margin_value);
