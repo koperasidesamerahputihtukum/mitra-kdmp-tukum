@@ -160,6 +160,66 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
 .mitra-dashboard>.session-logout-btn{align-self:flex-end;max-width:180px;border-radius:10px}
 @media(max-width:800px){.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.mitra-dashboard{padding:16px 12px 26px;gap:16px}.mitra-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.mitra-menu-btn{justify-content:flex-start;padding:0 10px;font-size:11.5px}.mitra-income-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch;padding:18px 16px}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.02rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:3px;padding:11px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:15px 16px}.mitra-dashboard>.session-logout-btn{align-self:stretch;max-width:none}}
-@media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}.mitra-dashboard .stock-heading,.mitra-dashboard .dashboard-panel-header{background:white!important}}`}</style>
+@media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}.mitra-dashboard .stock-heading,.mitra-dashboard .dashboard-panel-header{background:white!important}}
+/* Penyegaran visual khusus dashboard mitra */
+.session-page:has(.mitra-dashboard){background:radial-gradient(ellipse at 12% 0%,rgba(180,35,45,.07),transparent 34%),linear-gradient(180deg,#fbf8f3 0%,#f5f3ef 100%)}
+.session-page:has(.mitra-dashboard) .session-topbar{background:rgba(255,255,255,.94);border-bottom:1px solid #eadfc6;box-shadow:0 5px 22px rgba(72,44,26,.045);backdrop-filter:blur(12px)}
+.mitra-dashboard{max-width:1240px;padding-top:30px;gap:24px}
+.mitra-dashboard .stock-heading{position:relative;isolation:isolate;overflow:hidden;min-height:154px;padding:28px 30px;border:1px solid #e7d7ad;border-left:5px solid #b4232d;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fff8f5 58%,#fbf3df 100%);box-shadow:0 12px 32px rgba(87,48,37,.07)}
+.mitra-dashboard .stock-heading:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:5%;top:-125px;border:1px solid rgba(189,150,59,.25);border-radius:50%;box-shadow:0 0 0 18px rgba(189,150,59,.045),0 0 0 38px rgba(189,150,59,.035)}
+.mitra-dashboard .stock-heading .login-card-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:9px;padding:6px 10px;border:1px solid #ead9b3;border-radius:999px;background:#fffaf0;color:#9a762d;font-size:10.5px;letter-spacing:.12em}
+.mitra-dashboard .stock-page-title{font-size:clamp(25px,3.2vw,34px);font-weight:800;letter-spacing:-.045em;color:#61232a;line-height:1.15}
+.mitra-dashboard .stock-page-desc{color:#776c65;font-size:13px}
+.mitra-dashboard .mitra-heading-actions{position:relative;z-index:1}
+.mitra-dashboard .mitra-heading-actions .admin-refresh-btn{height:40px;padding:0 14px;border:1px solid #e7d7ad;border-radius:11px;background:rgba(255,255,255,.88);color:#86232b;font-weight:700;box-shadow:0 3px 10px rgba(82,47,29,.04)}
+.mitra-dashboard .mitra-heading-actions .admin-refresh-btn:hover{transform:translateY(-1px);background:#fff8e9;border-color:#c9a85e}
+.mitra-menu{position:sticky;top:8px;z-index:10;display:flex;gap:6px;padding:7px;border:1px solid #e9dfcb;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:0 8px 22px rgba(65,45,32,.055);backdrop-filter:blur(12px)}
+.mitra-menu-btn{position:relative;min-height:46px;padding:0 15px;border-radius:11px;color:#74665e;font-size:12.5px;font-weight:700}
+.mitra-menu-btn svg{color:#a17c37;transition:transform .18s ease}
+.mitra-menu-btn:hover{background:#fff7eb;color:#8e2029}
+.mitra-menu-btn:hover svg{transform:translateY(-1px)}
+.mitra-menu-btn--active{background:linear-gradient(135deg,#fff3ee,#fbf3df);border-color:#ead7ad;color:#8d2028;box-shadow:inset 0 -2px 0 #bd963b,0 3px 9px rgba(100,53,35,.05)}
+.mitra-menu-btn--active svg{color:#a77e2e}
+.mitra-dashboard .stock-summary{gap:15px}
+.mitra-dashboard .kpi-card{min-height:142px;padding:19px 18px 17px 21px;border:1px solid #e9dfcb;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#fffdfa 72%,#fbf5e8 100%);box-shadow:0 7px 20px rgba(68,47,33,.045)}
+.mitra-dashboard .kpi-card:before{width:4px;background:linear-gradient(180deg,#b4232d,#bd963b)}
+.mitra-dashboard .kpi-card-label{font-size:12px;letter-spacing:.015em;color:#806d60}
+.mitra-dashboard .kpi-card-value{font-size:clamp(1.12rem,1.8vw,1.55rem);font-weight:800;letter-spacing:-.035em;color:#57272b}
+.mitra-dashboard .kpi-card-note{font-size:11.5px;color:#9a887b;line-height:1.4}
+.mitra-dashboard .kpi-card:hover{transform:translateY(-3px);border-color:#d9c18b;box-shadow:0 13px 26px rgba(68,47,33,.085)}
+.mitra-dashboard .dashboard-panel{border:1px solid #e9dfcb;border-radius:18px;box-shadow:0 8px 24px rgba(68,47,33,.045)}
+.mitra-dashboard .dashboard-panel-header{padding:19px 22px;background:linear-gradient(100deg,#fff8f0,#fff 78%);border-bottom:1px solid #eee3d1;border-left:4px solid #bd963b}
+.mitra-dashboard .dashboard-panel-title{font-size:16px;font-weight:800;color:#76262d}
+.mitra-dashboard .dashboard-panel-subtitle{color:#928176}
+.mitra-dashboard .dashboard-table th{padding-top:13px;padding-bottom:13px;background:#fbf5e9;color:#806a43}
+.mitra-dashboard .dashboard-table td{padding-top:14px;padding-bottom:14px}
+.mitra-dashboard .dashboard-table tbody tr:nth-child(even) td{background:#fffdfa}
+.mitra-dashboard .dashboard-table tbody tr:hover td{background:#fff7eb}
+.mitra-dashboard .dashboard-table .table-cell-primary{color:#8c2830;font-weight:750}
+.mitra-dashboard .pa-form{border-color:#eadbb9;border-radius:17px;background:linear-gradient(135deg,#fff9f1,#fff 75%);box-shadow:0 6px 18px rgba(68,47,33,.035)}
+.mitra-dashboard .pa-card{border-color:#eee2cd;border-radius:15px;box-shadow:0 3px 12px rgba(68,47,33,.025)}
+.mitra-dashboard .session-logout-btn{border:1px solid #e8d6d0;border-radius:12px;background:#fff;color:#8d2830;transition:all .18s ease}
+.mitra-dashboard .session-logout-btn:hover{background:#fff3f1;border-color:#d8a9a5;transform:translateY(-1px)}
+.mitra-dashboard .empty-state{color:#8c7b70}
+@media(max-width:900px){.mitra-menu{position:static;flex-wrap:nowrap}.mitra-menu-btn{flex:0 0 auto}}
+@media(max-width:600px){
+ .mitra-dashboard{padding:15px 12px 24px;gap:15px}
+ .mitra-dashboard .stock-heading{min-height:0;padding:21px 17px;border-radius:17px}
+ .mitra-dashboard .stock-heading:after{right:-95px;top:-145px}
+ .mitra-dashboard .stock-page-title{font-size:25px}
+ .mitra-dashboard .mitra-heading-actions{display:grid;grid-template-columns:1fr 1fr}
+ .mitra-dashboard .mitra-heading-actions button{min-width:0;padding:0 8px;font-size:11.5px}
+ .mitra-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;border-radius:14px}
+ .mitra-menu-btn{min-height:43px;justify-content:flex-start;padding:0 9px;font-size:11px;gap:7px}
+ .mitra-menu-btn svg{width:15px;height:15px;flex-shrink:0}
+ .mitra-dashboard .stock-summary{gap:9px}
+ .mitra-dashboard .kpi-card{min-height:112px;padding:14px 12px 13px 15px;border-radius:14px;gap:8px}
+ .mitra-dashboard .kpi-card-value{font-size:clamp(.91rem,4vw,1.08rem)}
+ .mitra-dashboard .kpi-card-note{font-size:10.5px}
+ .mitra-dashboard .dashboard-panel{border-radius:15px}
+ .mitra-dashboard .dashboard-panel-header{padding:15px 16px}
+}
+@media(prefers-reduced-motion:reduce){.mitra-dashboard *, .mitra-menu-btn,.mitra-dashboard .kpi-card{transition:none!important}}
+`}</style>
   </div>;
 }
