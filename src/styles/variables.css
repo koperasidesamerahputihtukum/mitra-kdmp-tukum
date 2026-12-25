@@ -1,29 +1,30 @@
 :root {
-  /* Palette utama hijau koperasi KDMP Tukum */
-  --color-primary: #156b42;
-  --color-primary-hover: #105534;
-  --color-primary-soft: #eaf4ee;
-  --color-primary-border: #bfd9cb;
+  /* Identitas KDMP Merah Putih dengan aksen emas elegan */
+  --color-primary: #b4232d;
+  --color-primary-hover: #941b24;
+  --color-primary-soft: #fff1f1;
+  --color-primary-border: #e8c4c7;
+  --color-accent-red: #b4232d;
+  --color-accent-gold: #bd963b;
+  --color-accent-gold-soft: #fbf5e7;
+  --color-accent-gold-border: #e7d7ad;
 
-  /* Aksen sekunder selaras identitas merah putih koperasi */
-  --color-accent-red: #b31e24;
-
-  /* Netral sejuk */
-  --color-bg: #f5f7f6;
+  /* Netral hangat */
+  --color-bg: #f7f6f3;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f0f3f1;
-  --color-border: #dbe3de;
-  --color-border-strong: #c4d0c9;
+  --color-surface-subtle: #f5f3ef;
+  --color-border: #e5e0d7;
+  --color-border-strong: #cfc7b9;
 
   /* Teks */
-  --color-text: #14221b;
-  --color-text-secondary: #43574d;
-  --color-text-muted: #60746a;
+  --color-text: #292b30;
+  --color-text-secondary: #55545a;
+  --color-text-muted: #77757a;
 
   /* Status semantik */
-  --color-success: #156b42;
-  --color-warning: #a86408;
-  --color-danger: #b31e24;
+  --color-success: #8b6b27;
+  --color-warning: #a47722;
+  --color-danger: #b4232d;
 
   /* Tipografi */
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -49,8 +50,8 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 
-  /* Bayangan ringan (single-elevation) */
-  --shadow-sm: 0 1px 2px rgba(20, 34, 27, 0.05);
+  /* Bayangan ringan */
+  --shadow-sm: 0 1px 2px rgba(41, 43, 48, 0.06);
 
   /* Transisi */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
