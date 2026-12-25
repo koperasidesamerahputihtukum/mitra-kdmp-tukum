@@ -77,9 +77,9 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
   const receipts = (receiptRes.data ?? []) as Row[];
   const items = (saleItemRes.data ?? []) as Row[];
   const sales = (saleRes.data ?? []) as Row[];
-  const partnerNames = new Map(partners.map(p => [str(p.id), str(p.business_name, 'Mitra Tanpa Nama')]));
-  const productNames = new Map(products.map(p => [str(p.id), str(p.product_name, 'Produk')]));
-  const salesById = new Map(sales.map(s => [str(s.id), s]));
+  const partnerNames = new Map<string, string>(partners.map(p => [str(p.id), str(p.business_name, 'Mitra Tanpa Nama')] as [string, string]));
+  const productNames = new Map<string, string>(products.map(p => [str(p.id), str(p.product_name, 'Produk')] as [string, string]));
+  const salesById = new Map<string, Row>(sales.map(s => [str(s.id), s] as [string, Row]));
   const stockByProduct = new Map<string, number>();
   for (const receipt of receipts) {
     const id = str(receipt.product_id);
@@ -87,7 +87,7 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
   }
   let totalTerjual = 0, totalPendapatanMitra = 0, totalMarginKoperasi = 0;
   const dailySales = createLastSevenDaysSeries();
-  const dailyMap = new Map(dailySales.map(point => [point.dateKey, point]));
+  const dailyMap = new Map<string, DailySalesPoint>(dailySales.map(point => [point.dateKey, point] as [string, DailySalesPoint]));
   const recentSales: RecentSaleItem[] = [];
   for (const item of items) {
     const quantity = num(item.quantity);
