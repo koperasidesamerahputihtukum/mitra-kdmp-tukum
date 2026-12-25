@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { formatNumber, formatShortDate } from '../lib/adminDashboard';
+import { supabase } from '../lib/supabase';
 import {
   createPartner,
   fetchPartners,
@@ -89,6 +90,7 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
 
   // Modal Detail
   const [detailPartner, setDetailPartner] = useState<UmkmPartner | null>(null);
+  const [adminContact, setAdminContact] = useState({admin_name:'Admin KDMP Tukum',admin_title:'Petugas Koperasi',phone:'',organization_name:'Koperasi Desa Merah Putih Tukum'});
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   // Modal Penolakan
@@ -115,6 +117,7 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
   useEffect(() => {
     if (user.role !== 'admin_kdmp') return;
     void loadPartners();
+    void (async()=>{if(!supabase)return;const {data}=await supabase.from('admin_contact_profile').select('admin_name,admin_title,phone,organization_name').eq('id',1).maybeSingle();if(data)setAdminContact(data);})();
   }, [loadPartners, user.role]);
 
   useEffect(() => {
@@ -903,6 +906,8 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
               </div>
 
               <div className="detail-status-actions">
+                {detailPartner.phone && <a className="btn-primary" href={`https://wa.me/${detailPartner.phone.replace(/\\D/g,'').replace(/^0/,'62')}?text=${encodeURIComponent(`Halo ${detailPartner.owner_name}, saya ${adminContact.admin_name} (${adminContact.admin_title}) dari ${adminContact.organization_name}. Kami menghubungi terkait pendaftaran mitra UMKM atas nama usaha ${detailPartner.business_name}. Terima kasih telah mendaftar. Jika ada informasi yang perlu dilengkapi, silakan balas pesan ini.\n\nSalam, ${adminContact.admin_name}`) }`} target="_blank" rel="noreferrer">WhatsApp Mitra</a>}
+
                 {detailPartner.status !== 'active' && (
                   <button
                     type="button"
