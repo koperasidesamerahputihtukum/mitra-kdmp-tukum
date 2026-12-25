@@ -937,3 +937,32 @@
 .pa-upload{border-color:#d4b86f;color:#9a762d}
 .pa-status--good{background:#fbf5e7;color:#8b6b27}
 .pa-partner{color:#8b6b27}
+
+
+/* Filter periode ringkasan dashboard admin */
+.dashboard-period-filter { gap: 0; }
+.dashboard-period-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.dashboard-period-tab {
+  min-height: 38px; padding: 0 14px; border: 1px solid var(--color-border);
+  border-radius: 999px; background: var(--color-surface); color: var(--color-text-secondary);
+  font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.dashboard-period-tab:hover { border-color: var(--color-accent-gold); }
+.dashboard-period-tab.is-active {
+  border-color: var(--color-primary); background: var(--color-primary-soft);
+  color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-accent-gold-border);
+}
+.dashboard-period-custom { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.dashboard-period-custom label { display: flex; flex-direction: column; gap: 6px; color: var(--color-text-secondary); font-size: 12px; font-weight: 650; }
+.dashboard-period-custom input {
+  min-height: 38px; padding: 7px 10px; border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-weight: 400;
+}
+@media (max-width: 600px) {
+  .dashboard-period-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-period-tab { padding: 0 8px; white-space: nowrap; }
+  .dashboard-period-custom { display: grid; grid-template-columns: 1fr; }
+  .dashboard-period-custom label, .dashboard-period-custom input { width: 100%; }
+}
