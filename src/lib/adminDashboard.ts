@@ -209,42 +209,16 @@ export async function fetchAdminDashboardSummary(): Promise<AdminDashboardSummar
     }
   }
 
-  // 2. Produk & Stok (jika tabel tersedia)
+  // 2. Jumlah produk dari tabel products. Stok akan dihitung setelah
+  // pencatatan penerimaan barang dan pergerakan stok diaktifkan.
   const produkResult = await supabase
-    .from('produk')
-    .select('*', { count: 'exact' });
+    .from('products')
+    .select('id', { count: 'exact', head: true });
 
   if (produkResult.error) {
     unavailableSources.push('Data Produk');
   } else {
-    const rows = (produkResult.data ?? []) as Record<string, unknown>[];
-    totalProduk = produkResult.count ?? rows.length;
-
-    for (const record of rows) {
-      const id = toSafeString(record.id, '');
-      const name = toSafeString(
-        record.nama_produk ?? record.nama,
-        'Produk Tanpa Nama'
-      );
-      const mitraName = toSafeString(
-        record.nama_mitra ?? record.nama_usaha,
-        '-'
-      );
-      const stock = toSafeNumber(record.stok ?? record.stok_tersedia);
-
-      totalStok += stock;
-
-      if (stock <= LOW_STOCK_THRESHOLD) {
-        lowStockProducts.push({
-          id: id || name,
-          name,
-          mitraName,
-          stock,
-        });
-      }
-    }
-
-    lowStockProducts.sort((a, b) => a.stock - b.stock);
+    totalProduk = produkResult.count ?? 0;
   }
 
   // 3. Penjualan (jika tabel tersedia)
