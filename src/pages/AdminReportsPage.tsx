@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Download, FileText, RefreshCw, Wallet, TrendingUp, ShoppingCart, Boxes } from 'lucide-react';
+import { AlertCircle, Download, FileText, RefreshCw, Wallet, ShoppingCart, Boxes } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchActiveProductPartners, fetchProducts } from '../lib/products';
 import type { UmkmPartner } from '../types/mitra';
