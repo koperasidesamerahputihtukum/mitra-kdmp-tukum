@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardList, RefreshCw, Wallet } from 'lucide-react';
-import { fetchActiveProductPartners } from '../lib/products';
+import { fetchAllPartners } from '../lib/products';
 import { supabase } from '../lib/supabase';
 import type { UmkmPartner } from '../types/mitra';
 
@@ -32,7 +32,7 @@ export function AdminPaymentsPage() {
     if (!supabase) { setNotice({ type: 'error', text: 'Koneksi Supabase belum tersedia.' }); setLoading(false); return; }
     setLoading(true);
     const [partnerResult, itemResult, paymentResult] = await Promise.all([
-      fetchActiveProductPartners(),
+      fetchAllPartners(),
       supabase.from('sale_items').select('id, partner_id, quantity, base_price'),
       supabase.from('partner_payments').select('id, partner_id, payment_number, total_amount, payment_date, payment_method, reference_number, status, notes, created_at').order('payment_date', { ascending: false }).order('created_at', { ascending: false }),
     ]);
