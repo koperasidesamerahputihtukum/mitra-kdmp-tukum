@@ -17,6 +17,7 @@ import { AdminSidebar } from '../components/AdminSidebar';
 import { SalesChart } from '../components/SalesChart';
 import { ADMIN_MENU_ITEMS } from '../config/navigation';
 import { AdminPartnersPage } from './AdminPartnersPage';
+import { AdminProductsPage } from './AdminProductsPage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -499,6 +500,8 @@ export function AdminDashboardPage({
             </>
           ) : activeMenu === 'mitra' ? (
             <AdminPartnersPage user={user} />
+          ) : activeMenu === 'produk' ? (
+            <AdminProductsPage userRole={user.role} />
           ) : (
             <section className="module-placeholder-card">
               <p className="module-placeholder-kicker">
