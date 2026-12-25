@@ -36,6 +36,7 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
   const [partners, setPartners] = useState<UmkmPartner[]>([]);
   const [receipts, setReceipts] = useState<ReceiptRecord[]>([]);
   const [items, setItems] = useState<ReceiptItemRecord[]>([]);
+  const [soldItems, setSoldItems] = useState<{ product_id: string; quantity: number }[]>([]);
   const [partnerId, setPartnerId] = useState('');
   const [productId, setProductId] = useState('');
   const [receiptDate, setReceiptDate] = useState(today());
@@ -53,11 +54,12 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     }
     setLoading(true);
     setNotice(null);
-    const [productResult, partnerResult, receiptResult, itemResult] = await Promise.all([
+    const [productResult, partnerResult, receiptResult, itemResult, soldResult] = await Promise.all([
       fetchProducts(),
       fetchActiveProductPartners(),
       supabase.from('stock_receipts').select('id, partner_id, receipt_number, receipt_date, notes, created_at').order('receipt_date', { ascending: false }),
       supabase.from('stock_receipt_items').select('id, receipt_id, product_id, quantity, accepted_quantity, notes, created_at').order('created_at', { ascending: false }),
+      supabase.from('sale_items').select('product_id, quantity'),
     ]);
     if (!productResult.ok) setNotice({ type: 'error', text: productResult.message });
     else setProducts(productResult.data.filter((product) => product.status === 'approved'));
@@ -67,6 +69,8 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     else setReceipts((receiptResult.data ?? []) as ReceiptRecord[]);
     if (itemResult.error) setNotice({ type: 'error', text: `Gagal memuat rincian stok. ${itemResult.error.message}` });
     else setItems((itemResult.data ?? []) as ReceiptItemRecord[]);
+    if (soldResult.error) setNotice({ type: 'error', text: `Gagal memuat jumlah penjualan. ${soldResult.error.message}` });
+    else setSoldItems((soldResult.data ?? []) as { product_id: string; quantity: number }[]);
     setLoading(false);
   }, []);
 
@@ -81,10 +85,11 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
   const productNames = useMemo(() => new Map(products.map((product) => [product.id, product.product_name])), [products]);
   const stockRows = useMemo(() => {
     const totals = new Map<string, number>();
-    items.forEach((item) => totals.set(item.product_id, (totals.get(item.product_id) ?? 0) + Number(item.quantity)));
-    return products.map((product) => ({ ...product, stock: totals.get(product.id) ?? 0 }))
+    items.forEach((item) => totals.set(item.product_id, (totals.get(item.product_id) ?? 0) + Number(item.accepted_quantity ?? 0)));
+    soldItems.forEach((item) => totals.set(item.product_id, (totals.get(item.product_id) ?? 0) - Number(item.quantity ?? 0)));
+    return products.map((product) => ({ ...product, stock: Math.max(0, totals.get(product.id) ?? 0) }))
       .sort((a, b) => a.product_name.localeCompare(b.product_name, 'id'));
-  }, [items, products]);
+  }, [items, products, soldItems]);
   const totalUnits = stockRows.reduce((sum, product) => sum + product.stock, 0);
 
   const submitReceipt = async (event: FormEvent<HTMLFormElement>) => {
