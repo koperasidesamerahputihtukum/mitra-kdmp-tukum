@@ -1,4 +1,4 @@
-export type PartnerStatus = 'pending' | 'active' | 'rejected';
+export type PartnerStatus = 'pending' | 'active' | 'rejected' | 'inactive';
 
 export interface UmkmPartner {
   id: string;
@@ -11,6 +11,7 @@ export interface UmkmPartner {
   business_type: string | null;
   status: PartnerStatus;
   rejection_reason: string | null;
+  status_reason: string | null;
   created_at: string;
   updated_at: string;
 }
