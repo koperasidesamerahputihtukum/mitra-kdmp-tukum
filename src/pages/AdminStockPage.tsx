@@ -19,7 +19,8 @@ interface ReceiptItemRecord {
   receipt_id: string;
   product_id: string;
   quantity: number;
-  unit_price: number;
+  accepted_quantity: number;
+  notes: string | null;
   created_at: string;
 }
 const numberFormat = new Intl.NumberFormat('id-ID');
@@ -39,7 +40,6 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
   const [productId, setProductId] = useState('');
   const [receiptDate, setReceiptDate] = useState(today());
   const [quantity, setQuantity] = useState('1');
-  const [unitPrice, setUnitPrice] = useState('');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -57,7 +57,7 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
       fetchProducts(),
       fetchActiveProductPartners(),
       supabase.from('stock_receipts').select('id, partner_id, receipt_number, receipt_date, notes, created_at').order('receipt_date', { ascending: false }),
-      supabase.from('stock_receipt_items').select('id, receipt_id, product_id, quantity, unit_price, created_at').order('created_at', { ascending: false }),
+      supabase.from('stock_receipt_items').select('id, receipt_id, product_id, quantity, accepted_quantity, notes, created_at').order('created_at', { ascending: false }),
     ]);
     if (!productResult.ok) setNotice({ type: 'error', text: productResult.message });
     else setProducts(productResult.data.filter((product) => product.status === 'approved'));
@@ -91,9 +91,8 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     event.preventDefault();
     if (!supabase || !selectedProduct || !partnerId) return;
     const parsedQuantity = Number(quantity);
-    const parsedUnitPrice = Number(unitPrice);
-    if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0 || !Number.isFinite(parsedUnitPrice) || parsedUnitPrice < 0) {
-      setNotice({ type: 'error', text: 'Jumlah harus bilangan bulat lebih dari 0 dan harga dasar tidak boleh negatif.' });
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0) {
+      setNotice({ type: 'error', text: 'Jumlah diterima harus bilangan bulat lebih dari 0.' });
       return;
     }
     if (selectedProduct.partner_id !== partnerId) {
@@ -125,7 +124,8 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
       receipt_id: receipt.id,
       product_id: selectedProduct.id,
       quantity: parsedQuantity,
-      unit_price: parsedUnitPrice,
+      accepted_quantity: parsedQuantity,
+      notes: notes.trim() || null,
     });
     if (itemError) {
       setNotice({ type: 'error', text: `Nomor penerimaan ${receiptNumber} sudah dibuat, tetapi rincian produk gagal disimpan: ${itemError.message}. Hubungi pengelola sebelum mengulang agar tidak membuat penerimaan ganda.` });
@@ -138,7 +138,6 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
     setProductId('');
     setReceiptDate(today());
     setQuantity('1');
-    setUnitPrice('');
     setNotes('');
     setSaving(false);
     await loadData();
@@ -199,12 +198,10 @@ export function AdminStockPage({ initialTab = 'available' }: { initialTab?: Stoc
           <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Catat Penerimaan Barang</h3><p className="dashboard-panel-subtitle">Pilih mitra dan produk titipan yang diterima oleh koperasi.</p></div></header>
           <form className="stock-form" onSubmit={submitReceipt}>
             <label className="stock-field"><span>Mitra UMKM *</span><select required value={partnerId} onChange={(event) => { setPartnerId(event.target.value); setProductId(''); }}><option value="">Pilih mitra</option>{partners.map((partner) => <option key={partner.id} value={partner.id}>{partner.business_name} — {partner.owner_name}</option>)}</select></label>
-            <label className="stock-field"><span>Produk *</span><select required value={productId} onChange={(event) => { const id = event.target.value; setProductId(id); const product = products.find((entry) => entry.id === id); setUnitPrice(product ? String(product.base_price) : ''); }} disabled={!partnerId}><option value="">Pilih produk</option>{partnerProducts.map((product) => <option key={product.id} value={product.id}>{product.product_name}</option>)}</select>{partnerId && partnerProducts.length === 0 && <small>Belum ada produk disetujui untuk mitra ini.</small>}</label>
+            <label className="stock-field"><span>Produk *</span><select required value={productId} onChange={(event) => setProductId(event.target.value)} disabled={!partnerId}><option value="">Pilih produk</option>{partnerProducts.map((product) => <option key={product.id} value={product.id}>{product.product_name}</option>)}</select>{partnerId && partnerProducts.length === 0 && <small>Belum ada produk disetujui untuk mitra ini.</small>}</label>
             <label className="stock-field"><span>Tanggal Penerimaan *</span><input type="date" required value={receiptDate} onChange={(event) => setReceiptDate(event.target.value)} /></label>
             <label className="stock-field"><span>Jumlah Diterima *</span><input type="number" required min="1" step="1" value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
-            <label className="stock-field"><span>Harga Dasar per Unit (Rp) *</span><input type="number" required min="0" step="1" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)} placeholder="Contoh: 10000" /></label>
             <label className="stock-field stock-field--wide"><span>Catatan</span><textarea rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Catatan kondisi barang atau informasi tambahan (opsional)" /></label>
-            {selectedProduct && <div className="stock-product-hint stock-field--wide">Harga jual konsumen produk ini: <strong>{rupiahFormat.format(Number(selectedProduct.consumer_price ?? 0))}</strong>. Harga dasar di atas disimpan sebagai harga saat barang diterima.</div>}
             <div className="stock-form-actions stock-field--wide"><button type="submit" className="module-placeholder-btn" disabled={saving || loading || !partnerId || !productId}>{saving ? 'Menyimpan...' : 'Simpan Penerimaan'}</button></div>
           </form>
         </article>
