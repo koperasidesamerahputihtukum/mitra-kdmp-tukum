@@ -67,3 +67,13 @@ export async function saveProduct(values: ProductFormValues, productId?: string)
   if (result.error) return { ok: false, message: mapError(result.error, productId ? 'memperbarui produk' : 'menambahkan produk') };
   return { ok: true, data: result.data as ProductRecord };
 }
+
+export async function fetchAllPartners(): Promise<ProductResult<UmkmPartner[]>> {
+  if (!supabase) return { ok: false, message: 'Konfigurasi Supabase belum tersedia.' };
+  const { data, error } = await supabase
+    .from('umkm_partners')
+    .select('id, user_id, business_name, owner_name, email, phone, address, business_type, status, rejection_reason, created_at, updated_at')
+    .order('business_name', { ascending: true });
+  if (error) return { ok: false, message: mapError(error, 'memuat seluruh riwayat mitra') };
+  return { ok: true, data: (data ?? []) as UmkmPartner[] };
+}
