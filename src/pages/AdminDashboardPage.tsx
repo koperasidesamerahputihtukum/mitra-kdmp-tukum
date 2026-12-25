@@ -19,6 +19,7 @@ import { ADMIN_MENU_ITEMS } from '../config/navigation';
 import { AdminPartnersPage } from './AdminPartnersPage';
 import { AdminProductsPage } from './AdminProductsPage';
 import { AdminStockPage } from './AdminStockPage';
+import { AdminSalesPage } from './AdminSalesPage';
 import {
   createEmptyDashboardSummary,
   fetchAdminDashboardSummary,
@@ -505,6 +506,8 @@ export function AdminDashboardPage({
             <AdminProductsPage userRole={user.role} />
           ) : activeMenu === 'stok' || activeMenu === 'penerimaan' ? (
             <AdminStockPage initialTab={activeMenu === 'penerimaan' ? 'receive' : 'available'} />
+          ) : activeMenu === 'penjualan' ? (
+            <AdminSalesPage />
           ) : (
             <section className="module-placeholder-card">
               <p className="module-placeholder-kicker">
