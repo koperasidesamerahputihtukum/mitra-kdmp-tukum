@@ -596,3 +596,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.login-text-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.login-text-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
