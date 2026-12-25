@@ -93,6 +93,7 @@ export async function fetchAdminDashboardSummary(startDate?: string, endDate?: s
     const sale = salesById.get(str(item.sale_id));
     if (sale?.status !== 'completed') continue;
     const quantity = num(item.quantity);
+    stockByProduct.set(str(item.product_id), (stockByProduct.get(str(item.product_id)) ?? 0) - quantity);
     const saleDateKey = dateKey(str(sale.sale_date));
     if ((startDate && (!saleDateKey || saleDateKey < startDate)) || (endDate && (!saleDateKey || saleDateKey > endDate))) continue;
     const partnerIncome = num(item.base_price) * quantity;
@@ -101,7 +102,6 @@ export async function fetchAdminDashboardSummary(startDate?: string, endDate?: s
     totalTerjual += quantity;
     totalPendapatanMitra += partnerIncome;
     totalMarginKoperasi += margin;
-    stockByProduct.set(str(item.product_id), (stockByProduct.get(str(item.product_id)) ?? 0) - quantity);
     const saleDate = str(sale?.sale_date);
     const key = dateKey(saleDate);
     if (key && dailyMap.has(key)) {
