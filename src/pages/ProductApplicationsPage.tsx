@@ -45,6 +45,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
   const [photoPreview,setPhotoPreview] = useState('');
   const [form,setForm] = useState({product_name:'',category:'',description:'',proposed_base_price:'',halal_status:'not_yet' as HalalStatus,halal_certificate_number:''});
   const [drafts,setDrafts] = useState<Record<string,{status:ApplicationStatus;admin_notes:string;survey_notes:string}>>({});
+  const [whatsappUrl,setWhatsappUrl] = useState('');
 
   const load = useCallback(async () => {
     if (!supabase) { setNotice({ok:false,text:'Koneksi Supabase belum tersedia.'}); setLoading(false); return; }
@@ -75,7 +76,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
     if (!Number.isFinite(price) || price <= 0) return setNotice({ok:false,text:'Harga dasar harus lebih dari nol.'});
     if (!photo) return setNotice({ok:false,text:'Foto produk wajib dilampirkan.'});
     if (form.halal_status === 'certified' && !form.halal_certificate_number.trim()) return setNotice({ok:false,text:'Isi nomor sertifikat halal.'});
-    setSaving(true); setNotice(null);
+    setSaving(true); setNotice(null); setWhatsappUrl('');
     let uploadedPath:string|null = null;
     try {
       const compressed = await compressImage(photo);
@@ -90,6 +91,16 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
         photo_path:uploadedPath,status:'submitted'
       });
       if (error) throw error;
+      const [{data:adminPhone},{data:partnerInfo}] = await Promise.all([
+        supabase.rpc('get_admin_whatsapp_phone'),
+        supabase.from('umkm_partners').select('business_name,owner_name').eq('id',partnerId).maybeSingle()
+      ]);
+      if (adminPhone && partnerInfo) {
+        const digits = String(adminPhone).replace(/\\D/g, '');
+        const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
+        const message = `Halo Admin KDMP Tukum, saya ${partnerInfo.owner_name} dari usaha ${partnerInfo.business_name}. Saya telah melakukan pengajuan produk "${form.product_name.trim()}" melalui sistem Mitra UMKM. Mohon pengajuan saya dapat diperiksa. Terima kasih.\\n\\nSalam, ${partnerInfo.owner_name}`;
+        setWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
+      }
       setForm({product_name:'',category:'',description:'',proposed_base_price:'',halal_status:'not_yet',halal_certificate_number:''});
       setPhoto(null); if(photoPreview) URL.revokeObjectURL(photoPreview); setPhotoPreview('');
       setNotice({ok:true,text:'Pengajuan produk berhasil dikirim ke Admin KDMP.'});
@@ -127,6 +138,11 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
       <button type="button" className="admin-refresh-btn" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/>{loading?'Memuat...':'Muat Ulang'}</button>
     </div>
     {notice && <div className={notice.ok?'stock-notice stock-notice--success':'stock-notice stock-notice--error'} role="status">{notice.ok?<CheckCircle2 size={17}/>:<AlertCircle size={17}/>}<span>{notice.text}</span><button type="button" onClick={()=>setNotice(null)} aria-label="Tutup"><X size={15}/></button></div>}
+    {!adminMode && whatsappUrl && <div className="stock-notice stock-notice--success" role="status">
+      <CheckCircle2 size={17}/>
+      <span>Pengajuan sudah tersimpan. Klik untuk mengirim pemberitahuan kepada Admin KDMP melalui WhatsApp.</span>
+      <a className="btn-primary" href={whatsappUrl} target="_blank" rel="noreferrer">Kirim Notifikasi via WhatsApp</a>
+    </div>}
 
     {!adminMode && <form className="pa-form" onSubmit={submit}>
       <div className="pa-form-grid">
