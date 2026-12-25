@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Download, FileText, RefreshCw, Wallet, ShoppingCart, Boxes } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { fetchActiveProductPartners, fetchProducts } from '../lib/products';
+import { fetchAllPartners, fetchProducts } from '../lib/products';
 import type { UmkmPartner } from '../types/mitra';
 import type { ProductRecord } from '../types/product';
 
@@ -35,7 +35,7 @@ export function AdminReportsPage() {
       supabase.from('sale_items').select('id, sale_id, product_id, partner_id, quantity, base_price, margin_amount, selling_price, subtotal'),
       supabase.from('stock_receipt_items').select('product_id, accepted_quantity'),
       supabase.from('partner_payments').select('id, partner_id, payment_number, payment_date, total_amount, payment_method, status').order('payment_date', { ascending: false }),
-      fetchActiveProductPartners(),
+      fetchAllPartners(),
       fetchProducts(),
     ]);
     const problems = [saleResult.error, itemResult.error, receiptResult.error, paymentResult.error].filter(Boolean).map(e => e!.message);
