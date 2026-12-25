@@ -33,7 +33,7 @@ export async function safeSignOut(): Promise<void> {
 
 /**
  * Memeriksa role pengguna dari tabel user_roles.
- * Mitra hanya boleh masuk jika profilnya masih berstatus active.
+ * Mitra dapat masuk saat menunggu persetujuan; status menentukan tampilan akses.
  */
 export async function verifyUserRole(
   userId: string,
@@ -92,17 +92,17 @@ export async function verifyUserRole(
   if (data.role === 'mitra_umkm') {
     const { data: partner, error: partnerError } = await supabase
       .from('umkm_partners')
-      .select('status')
+      .select('status, status_reason')
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (partnerError || !partner || partner.status !== 'active') {
+    if (partnerError || !partner) {
       await safeSignOut();
-      return {
-        ok: false,
-        message:
-          'Akun mitra Anda belum aktif atau telah dinonaktifkan oleh Admin KDMP. Silakan hubungi Admin KDMP Tukum.',
-      };
+      return { ok: false, message: 'Data mitra tidak ditemukan. Silakan hubungi Admin KDMP Tukum.' };
+    }
+    if (!['active', 'pending', 'rejected', 'inactive'].includes(partner.status)) {
+      await safeSignOut();
+      return { ok: false, message: 'Status akun mitra tidak dikenali. Hubungi Admin KDMP.' };
     }
   }
 
@@ -112,6 +112,7 @@ export async function verifyUserRole(
       id: userId,
       email,
       role: data.role,
+      partnerStatus: data.role === 'mitra_umkm' ? (await supabase.from('umkm_partners').select('status').eq('user_id', userId).maybeSingle()).data?.status ?? 'pending' : undefined,
     },
   };
 }
