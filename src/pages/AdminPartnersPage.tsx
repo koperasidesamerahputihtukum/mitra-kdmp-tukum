@@ -96,6 +96,11 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectionError, setRejectionError] = useState('');
 
+  // Modal Penonaktifan
+  const [deactivateTarget, setDeactivateTarget] = useState<UmkmPartner | null>(null);
+  const [statusReason, setStatusReason] = useState('');
+  const [statusReasonError, setStatusReasonError] = useState('');
+
   const loadPartners = useCallback(async () => {
     setIsLoading(true);
     const result = await fetchPartners();
@@ -115,7 +120,9 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (rejectTarget && !isUpdatingStatus) {
+      if (deactivateTarget && !isUpdatingStatus) {
+        setDeactivateTarget(null);
+      } else if (rejectTarget && !isUpdatingStatus) {
         setRejectTarget(null);
       } else if (isFormOpen && !isSavingForm) {
         setIsFormOpen(false);
@@ -126,22 +133,25 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [detailPartner, isFormOpen, isSavingForm, isUpdatingStatus, rejectTarget]);
+  }, [deactivateTarget, detailPartner, isFormOpen, isSavingForm, isUpdatingStatus, rejectTarget]);
 
   const counts = useMemo(() => {
     let pending = 0;
     let active = 0;
     let rejected = 0;
+    let inactive = 0;
     for (const partner of partners) {
       if (partner.status === 'pending') pending += 1;
       else if (partner.status === 'active') active += 1;
       else if (partner.status === 'rejected') rejected += 1;
+      else if (partner.status === 'inactive') inactive += 1;
     }
     return {
       total: partners.length,
       pending,
       active,
       rejected,
+      inactive,
     };
   }, [partners]);
 
@@ -196,6 +206,12 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
     setFormErrors({});
     setFormSubmitError('');
     setIsFormOpen(true);
+  };
+
+  const openDeactivateModal = (partner: UmkmPartner) => {
+    setDeactivateTarget(partner);
+    setStatusReason(partner.status_reason ?? '');
+    setStatusReasonError('');
   };
 
   const openRejectModal = (partner: UmkmPartner) => {
@@ -286,6 +302,9 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
       if (nextStatus === 'rejected') {
         setRejectionError(result.message);
       }
+      if (nextStatus === 'inactive') {
+        setStatusReasonError(result.message);
+      }
       return;
     }
 
@@ -307,6 +326,22 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
       setRejectionReason('');
       setRejectionError('');
     }
+    if (nextStatus === 'inactive') {
+      setDeactivateTarget(null);
+      setStatusReason('');
+      setStatusReasonError('');
+    }
+  };
+
+  const handleDeactivateSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!deactivateTarget) return;
+    if (!statusReason.trim()) {
+      setStatusReasonError('Alasan penonaktifan wajib diisi.');
+      return;
+    }
+    setStatusReasonError('');
+    await handleChangeStatus(deactivateTarget, 'inactive', statusReason);
   };
 
   const handleRejectSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -388,6 +423,12 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
             {formatNumber(counts.rejected)}
           </span>
         </div>
+        <div className="partners-summary-cell">
+          <span className="partners-summary-label">Nonaktif</span>
+          <span className="partners-summary-value">
+            {formatNumber(counts.inactive)}
+          </span>
+        </div>
       </section>
 
       <div className="partners-toolbar">
@@ -419,6 +460,7 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
                 ['pending', 'Pending'],
                 ['active', 'Aktif'],
                 ['rejected', 'Ditolak'],
+                ['inactive', 'Nonaktif'],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -794,6 +836,13 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
             </header>
 
             <div className="modal-body">
+              {detailPartner.status === 'inactive' && detailPartner.status_reason && (
+                <div className="detail-rejection-box">
+                  <p className="detail-rejection-title">Alasan Penonaktifan</p>
+                  <p>{detailPartner.status_reason}</p>
+                </div>
+              )}
+
               {detailPartner.status === 'rejected' &&
                 detailPartner.rejection_reason && (
                   <div className="detail-rejection-box">
@@ -868,6 +917,18 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
                   </button>
                 )}
 
+                {detailPartner.status === 'active' && (
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    disabled={isUpdatingStatus}
+                    onClick={() => openDeactivateModal(detailPartner)}
+                  >
+                    <XCircle size={15} aria-hidden="true" />
+                    <span>Nonaktifkan Mitra</span>
+                  </button>
+                )}
+
                 {detailPartner.status !== 'rejected' && (
                   <button
                     type="button"
@@ -920,6 +981,71 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
                 Tutup
               </button>
             </footer>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Alasan Penonaktifan */}
+      {deactivateTarget && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deactivate-modal-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !isUpdatingStatus) {
+              setDeactivateTarget(null);
+            }
+          }}
+        >
+          <div className="modal-card modal-card--narrow">
+            <header className="modal-header">
+              <div>
+                <h2 id="deactivate-modal-title" className="modal-title">
+                  Nonaktifkan Mitra UMKM
+                </h2>
+                <p className="modal-subtitle">{deactivateTarget.business_name}</p>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setDeactivateTarget(null)}
+                disabled={isUpdatingStatus}
+                aria-label="Tutup dialog penonaktifan"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </header>
+            <form onSubmit={handleDeactivateSubmit} noValidate>
+              <div className="modal-body">
+                <p className="detail-helper-note">
+                  Mitra tidak dapat login selama status Nonaktif. Data produk dan riwayat transaksi tetap disimpan.
+                </p>
+                <div className="form-field">
+                  <label htmlFor="status-reason" className="form-label">
+                    Alasan Penonaktifan *
+                  </label>
+                  <textarea
+                    id="status-reason"
+                    className={statusReasonError ? 'form-textarea form-textarea--error' : 'form-textarea'}
+                    placeholder="Tuliskan alasan penonaktifan dengan jelas..."
+                    value={statusReason}
+                    onChange={(event) => {
+                      setStatusReason(event.target.value);
+                      if (statusReasonError) setStatusReasonError('');
+                    }}
+                    disabled={isUpdatingStatus}
+                  />
+                  {statusReasonError && <p className="field-error">{statusReasonError}</p>}
+                </div>
+              </div>
+              <footer className="modal-footer">
+                <button type="button" className="btn-secondary" onClick={() => setDeactivateTarget(null)} disabled={isUpdatingStatus}>Batal</button>
+                <button type="submit" className="btn-danger" disabled={isUpdatingStatus}>
+                  {isUpdatingStatus ? 'Menyimpan...' : 'Nonaktifkan Mitra'}
+                </button>
+              </footer>
+            </form>
           </div>
         </div>
       )}
