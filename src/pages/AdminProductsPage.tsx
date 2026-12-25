@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertCircle, Package, Pencil, Plus, RefreshCw, Search, X } from 'lucide-react';
-import { formatNumber, formatRupiah, formatShortDate } from '../lib/adminDashboard';
+import { formatNumber, formatRupiah } from '../lib/adminDashboard';
 import { fetchActiveProductPartners, fetchProducts, saveProduct } from '../lib/products';
 import type { UmkmPartner } from '../types/mitra';
 import type { ProductFormValues, ProductMarginType, ProductRecord } from '../types/product';
