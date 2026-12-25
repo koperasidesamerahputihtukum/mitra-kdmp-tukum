@@ -6,7 +6,7 @@ import type { UmkmPartner } from '../types/mitra';
 import type { ProductRecord } from '../types/product';
 
 interface Item { id: string; sale_id: string; product_id: string; partner_id: string; quantity: number; base_price: number; margin_amount: number; selling_price: number; subtotal: number; }
-interface Sale { id: string; invoice_number: string; sale_date: string; }
+interface Sale { id: string; invoice_number: string; sale_date: string; status: 'completed' | 'voided'; }
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat('id-ID');
 
@@ -23,7 +23,7 @@ export function AdminIncomePage() {
     setLoading(true); setError('');
     const [itemResult, saleResult, partnerResult, productResult] = await Promise.all([
       supabase.from('sale_items').select('id, sale_id, product_id, partner_id, quantity, base_price, margin_amount, selling_price, subtotal'),
-      supabase.from('sales').select('id, invoice_number, sale_date').order('sale_date', { ascending: false }),
+      supabase.from('sales').select('id, invoice_number, sale_date, status').order('sale_date', { ascending: false }),
       fetchAllPartners(),
       fetchProducts(),
     ]);
@@ -38,8 +38,10 @@ export function AdminIncomePage() {
   }, []);
   useEffect(() => { void loadData(); }, [loadData]);
 
+  const activeSaleIds = new Set(sales.filter(sale => sale.status === 'completed').map(sale => sale.id));
+  const activeItems = items.filter(item => activeSaleIds.has(item.sale_id));
   const rows = useMemo(() => partners.map(partner => {
-    const own = items.filter(item => item.partner_id === partner.id);
+    const own = activeItems.filter(item => item.partner_id === partner.id);
     const units = own.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
     const income = own.reduce((sum, item) => sum + Number(item.base_price || 0) * Number(item.quantity || 0), 0);
     const salesTotal = own.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
@@ -72,9 +74,9 @@ export function AdminIncomePage() {
     </article>
     <article className="dashboard-panel">
       <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Rincian Barang Terjual</h3><p className="dashboard-panel-subtitle">Setiap baris menunjukkan hak pendapatan mitra dari transaksi.</p></div></header>
-      {loading ? <div className="empty-state">Memuat rincian...</div> : items.length === 0 ? <div className="empty-state">Belum ada rincian penjualan.</div> :
+      {loading ? <div className="empty-state">Memuat rincian...</div> : activeItems.length === 0 ? <div className="empty-state">Belum ada rincian penjualan.</div> :
       <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>Invoice</th><th>Mitra</th><th>Produk</th><th className="text-right">Jumlah</th><th className="text-right">Harga Dasar</th><th className="text-right">Hak Mitra</th></tr></thead><tbody>
-        {items.slice().sort((a,b) => (saleById.get(b.sale_id)?.sale_date ?? '').localeCompare(saleById.get(a.sale_id)?.sale_date ?? '')).map(item => {
+        {activeItems.slice().sort((a,b) => (saleById.get(b.sale_id)?.sale_date ?? '').localeCompare(saleById.get(a.sale_id)?.sale_date ?? '')).map(item => {
           const sale = saleById.get(item.sale_id);
           const partner = partners.find(p => p.id === item.partner_id);
           const income = Number(item.base_price || 0) * Number(item.quantity || 0);
