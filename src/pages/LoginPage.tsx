@@ -152,15 +152,11 @@ export function LoginPage({
           setFormError(verification.message);
           return;
         }
-        const { data: adminContact } = await supabase
-          .from('admin_contact_profile')
-          .select('phone,admin_name,organization_name')
-          .eq('id', 1)
-          .maybeSingle();
-        if (adminContact?.phone) {
-          const digits = String(adminContact.phone).replace(/\D/g, '');
+        const { data: adminPhone } = await supabase.rpc('get_admin_whatsapp_phone');
+        if (adminPhone) {
+          const digits = String(adminPhone).replace(/\D/g, '');
           const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
-          const message = `Halo ${adminContact.admin_name || 'Admin KDMP Tukum'}, saya ${ownerName.trim()} dari usaha ${businessName.trim()}. Saya telah menyelesaikan pendaftaran sebagai Mitra UMKM melalui sistem ${adminContact.organization_name || 'KDMP Tukum'}. Mohon verifikasi dan persetujuan akun saya. Terima kasih.\n\nEmail akun: ${trimmedEmail.toLowerCase()}\nSalam, ${ownerName.trim()}`;
+          const message = `Halo Admin KDMP Tukum, saya ${ownerName.trim()} dari usaha ${businessName.trim()}. Saya telah menyelesaikan pendaftaran sebagai Mitra UMKM melalui sistem Mitra UMKM KDMP Tukum. Mohon verifikasi dan persetujuan akun saya. Terima kasih.\n\nEmail akun: ${trimmedEmail.toLowerCase()}\nSalam, ${ownerName.trim()}`;
           setRegistrationWhatsappUrl(`https://wa.me/${number}?text=${encodeURIComponent(message)}`);
         } else {
           setRegistrationWhatsappUrl('');
