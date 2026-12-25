@@ -92,9 +92,9 @@ export async function fetchAdminDashboardSummary(startDate?: string, endDate?: s
   for (const item of items) {
     const sale = salesById.get(str(item.sale_id));
     if (sale?.status !== 'completed') continue;
+    const quantity = num(item.quantity);
     const saleDateKey = dateKey(str(sale.sale_date));
     if ((startDate && (!saleDateKey || saleDateKey < startDate)) || (endDate && (!saleDateKey || saleDateKey > endDate))) continue;
-    const quantity = num(item.quantity);
     const partnerIncome = num(item.base_price) * quantity;
     const margin = num(item.margin_amount) * quantity;
     const subtotal = num(item.subtotal);
