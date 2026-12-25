@@ -93,17 +93,41 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
     </main>
     <style>{`.mitra-dashboard{width:100%;max-width:1180px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column;gap:22px}
 .mitra-dashboard .stock-module{gap:22px}
-.mitra-dashboard .stock-heading{align-items:flex-start}
+.mitra-dashboard .stock-heading{align-items:center;padding:24px 26px;border:1px solid #cfe2d6;border-left:5px solid #156b42;border-radius:16px;background:linear-gradient(120deg,#edf7f0 0%,#fff 68%,#fff5f5 100%);box-shadow:0 5px 18px rgba(21,107,66,.07)}
+.mitra-dashboard .stock-heading .login-card-kicker{color:#156b42;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mitra-dashboard .stock-page-title{font-size:clamp(22px,3vw,29px);letter-spacing:-.03em;color:#173d2b}
+.mitra-dashboard .stock-page-desc{line-height:1.6}
 .mitra-dashboard .stock-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.mitra-dashboard .kpi-card{min-height:126px;justify-content:space-between}
-.mitra-dashboard .dashboard-panel{overflow:hidden}
-.mitra-dashboard .session-detail-list{padding:4px 20px 14px}
-.mitra-dashboard .session-detail-row{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr);gap:16px}
-.mitra-dashboard .session-detail-value{text-align:right;overflow-wrap:anywhere}
+.mitra-dashboard .kpi-card{position:relative;min-height:132px;justify-content:space-between;overflow:hidden;border:1px solid #dce8e0;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f7fbf8 100%);box-shadow:0 3px 12px rgba(20,55,35,.055);transition:transform .18s ease,box-shadow .18s ease}
+.mitra-dashboard .kpi-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#278052}
+.mitra-dashboard .kpi-card:nth-child(2):before{background:#3986bd}.mitra-dashboard .kpi-card:nth-child(3):before{background:#8062b5}.mitra-dashboard .kpi-card:nth-child(4):before{background:#c08a31}.mitra-dashboard .kpi-card:nth-child(5):before{background:#b84b50}
+.mitra-dashboard .kpi-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,55,35,.09)}
+.mitra-dashboard .kpi-card-label{font-weight:700;color:#53685c}
+.mitra-dashboard .kpi-card-value{font-size:clamp(1.18rem,1.8vw,1.55rem);color:#173d2b}
+.mitra-dashboard .kpi-card-note{color:#718278}
+.mitra-dashboard .dashboard-panel{overflow:hidden;border:1px solid #dce6df;border-radius:14px;box-shadow:0 3px 13px rgba(20,55,35,.045);background:#fff}
+.mitra-dashboard .dashboard-panel-header{padding:18px 22px;background:linear-gradient(90deg,#edf6f0,#fbfdfb);border-bottom:1px solid #dce8e0;border-left:4px solid #28764d}
+.mitra-dashboard .dashboard-panel-title{color:#1b4b33;font-size:16px}
+.mitra-dashboard .dashboard-panel-subtitle{color:#6b7d72}
+.mitra-dashboard .session-detail-list{padding:6px 22px 16px}
+.mitra-dashboard .session-detail-row{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr);gap:16px;padding:13px 0;border-bottom:1px solid #edf1ee}
+.mitra-dashboard .session-detail-row:last-child{border-bottom:0}
+.mitra-dashboard .session-detail-label{color:#708077;font-weight:600}
+.mitra-dashboard .session-detail-value{text-align:right;overflow-wrap:anywhere;color:#203b2c;font-weight:600}
+.mitra-dashboard .table-scroll{max-width:100%}
 .mitra-dashboard .stock-table{min-width:680px}
+.mitra-dashboard .dashboard-table th{background:#f1f7f3;color:#526c5d;border-bottom-color:#dce8e0}
+.mitra-dashboard .dashboard-table td{border-bottom-color:#edf1ee}
+.mitra-dashboard .dashboard-table tbody tr:nth-child(even) td{background:#fbfdfb}
+.mitra-dashboard .dashboard-table tbody tr:hover td{background:#f0f7f2}
+.mitra-dashboard .dashboard-table .table-cell-primary{color:#1b4b33}
 .mitra-dashboard .mitra-heading-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mitra-dashboard .mitra-heading-actions .admin-refresh-btn{border-color:#c8dbcf;background:#fff;color:#20583a;border-radius:9px}
+.mitra-dashboard .mitra-heading-actions .admin-refresh-btn:hover{background:#eaf4ee;border-color:#9fc4ad}
+.mitra-dashboard .stock-notice--error{border-radius:12px}
+.mitra-dashboard>.session-logout-btn{align-self:flex-end;max-width:180px;border-radius:10px}
 @media(max-width:800px){.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.mitra-dashboard{padding:18px 14px 28px;gap:16px}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.08rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:2px;padding:10px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:16px}}
-@media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}body{background:white!important}}`}</style>
+@media(max-width:600px){.mitra-dashboard{padding:16px 12px 26px;gap:16px}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch;padding:18px 16px}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.02rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:3px;padding:11px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:15px 16px}.mitra-dashboard>.session-logout-btn{align-self:stretch;max-width:none}}
+@media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}.mitra-dashboard .stock-heading,.mitra-dashboard .dashboard-panel-header{background:white!important}}`}</style>
   </div>;
 }
