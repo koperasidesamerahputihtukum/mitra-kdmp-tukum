@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LogOut, RefreshCw, Wallet, ShoppingBag, Printer, AlertCircle } from 'lucide-react';
 import { APP_INFO } from '../config/navigation';
-import { ROLE_LABELS } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import type { AuthenticatedUser } from '../types/app';
 import type { UmkmPartner } from '../types/mitra';
@@ -63,10 +62,10 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
       <div className="setup-brand"><img src={APP_INFO.logoPath} alt={`Logo ${APP_INFO.organization}`} className="setup-brand-logo" referrerPolicy="no-referrer"/><span>{APP_INFO.name}</span></div>
       <span className="setup-stage-label">Dashboard Mitra UMKM</span>
     </div></header>
-    <main className="session-main" style={{maxWidth: '1180px'}}>
+    <main className="session-main mitra-dashboard">
       <section className="stock-module">
         <div className="stock-heading"><div><p className="login-card-kicker">Informasi Mitra · Hanya Lihat</p><h1 className="stock-page-title">{partner?.business_name ?? 'Dashboard Mitra'}</h1><p className="stock-page-desc">{partner ? `Pemilik: ${partner.owner_name} · Status: ${partner.status}` : 'Ringkasan penjualan dan pembayaran usaha Anda.'}</p></div>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" className="admin-refresh-btn" onClick={printReport}><Printer size={15}/> Cetak / Simpan PDF</button><button type="button" className="admin-refresh-btn" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> {loading ? 'Memuat...' : 'Muat Ulang'}</button></div>
+          <div className="mitra-heading-actions"><button type="button" className="admin-refresh-btn" onClick={printReport}><Printer size={15}/> Cetak / Simpan PDF</button><button type="button" className="admin-refresh-btn" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> {loading ? 'Memuat...' : 'Muat Ulang'}</button></div>
         </div>
         {error && <div className="stock-notice stock-notice--error" role="alert"><AlertCircle size={17}/><span>{error}</span></div>}
         <div className="stock-summary">
@@ -92,6 +91,19 @@ export function MitraShellPage({ user, onLogout, isLoggingOut }: Props) {
       </section>
       <button type="button" className="session-logout-btn" onClick={onLogout} disabled={isLoggingOut}><LogOut size={16}/><span>{isLoggingOut ? 'Keluar...' : 'Keluar'}</span></button>
     </main>
-    <style>{`@media print { .session-topbar, .session-logout-btn, .admin-refresh-btn { display:none !important } .session-page,.session-main { background:white !important; padding:0 !important; max-width:none !important } .dashboard-panel,.kpi-card { break-inside:avoid; box-shadow:none !important } body { background:white !important } }`}</style>
+    <style>{`.mitra-dashboard{width:100%;max-width:1180px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column;gap:22px}
+.mitra-dashboard .stock-module{gap:22px}
+.mitra-dashboard .stock-heading{align-items:flex-start}
+.mitra-dashboard .stock-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mitra-dashboard .kpi-card{min-height:126px;justify-content:space-between}
+.mitra-dashboard .dashboard-panel{overflow:hidden}
+.mitra-dashboard .session-detail-list{padding:4px 20px 14px}
+.mitra-dashboard .session-detail-row{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr);gap:16px}
+.mitra-dashboard .session-detail-value{text-align:right;overflow-wrap:anywhere}
+.mitra-dashboard .stock-table{min-width:680px}
+.mitra-dashboard .mitra-heading-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.mitra-dashboard{padding:18px 14px 28px;gap:16px}.mitra-dashboard .stock-heading{flex-direction:column;align-items:stretch}.mitra-dashboard .mitra-heading-actions{width:100%}.mitra-dashboard .mitra-heading-actions button{flex:1;justify-content:center}.mitra-dashboard .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mitra-dashboard .kpi-card{min-height:112px;padding:14px}.mitra-dashboard .kpi-card-value{font-size:1.08rem}.mitra-dashboard .kpi-card-label{font-size:12px}.mitra-dashboard .session-detail-list{padding:2px 14px 12px}.mitra-dashboard .session-detail-row{grid-template-columns:1fr;gap:2px;padding:10px 0}.mitra-dashboard .session-detail-value{text-align:left}.mitra-dashboard .dashboard-panel-header{padding:16px}}
+@media print{.session-topbar,.session-logout-btn,.admin-refresh-btn{display:none!important}.session-page,.session-main,.mitra-dashboard{background:white!important;padding:0!important;max-width:none!important}.dashboard-panel,.kpi-card{break-inside:avoid;box-shadow:none!important}body{background:white!important}}`}</style>
   </div>;
 }
