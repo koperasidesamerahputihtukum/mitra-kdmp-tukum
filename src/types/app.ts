@@ -11,6 +11,7 @@ export type AdminMenuKey =
   | 'dashboard'
   | 'mitra'
   | 'produk'
+  | 'pengajuan_produk'
   | 'stok'
   | 'penerimaan'
   | 'penjualan'
