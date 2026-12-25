@@ -9,7 +9,7 @@ interface Application {
   description: string | null; proposed_base_price: number; halal_status: HalalStatus;
   halal_certificate_number: string | null; photo_path: string | null; status: ApplicationStatus;
   admin_notes: string | null; survey_notes: string | null; created_at: string; updated_at: string;
-  umkm_partners?: { business_name: string; owner_name: string } | null;
+  umkm_partners?: { business_name: string; owner_name: string; phone: string | null } | null;
 }
 interface Props { partnerId?: string; adminMode?: boolean; }
 const STATUS_LABEL: Record<ApplicationStatus,string> = { submitted:'Diajukan', reviewing:'Ditinjau', survey:'Survei', eligible:'Layak', rejected:'Ditolak' };
@@ -49,7 +49,7 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
   const load = useCallback(async () => {
     if (!supabase) { setNotice({ok:false,text:'Koneksi Supabase belum tersedia.'}); setLoading(false); return; }
     setLoading(true);
-    let query = supabase.from('product_applications').select('*, umkm_partners(business_name,owner_name)').order('created_at',{ascending:false});
+    let query = supabase.from('product_applications').select('*, umkm_partners(business_name,owner_name,phone)').order('created_at',{ascending:false});
     if (!adminMode && partnerId) query = query.eq('partner_id',partnerId);
     const {data,error} = await query;
     if (error) setNotice({ok:false,text:error.message});
@@ -150,7 +150,15 @@ export function ProductApplicationsPage({ partnerId, adminMode = false }: Props)
         <div className="pa-card-main">
           {row.photo_path && <a href={photoUrl(row.photo_path)} target="_blank" rel="noreferrer"><img className="pa-thumb" src={photoUrl(row.photo_path)} alt={row.product_name}/></a>}
           <div className="pa-card-copy"><div className="pa-title-line"><h4>{row.product_name}</h4><span className={statusClass(row.status)}>{STATUS_LABEL[row.status]}</span></div>
-            {adminMode && <p className="pa-partner">{row.umkm_partners?.business_name ?? 'Mitra'} · {row.umkm_partners?.owner_name ?? ''}</p>}
+            {adminMode && <div className="pa-partner-contact">
+              <p className="pa-partner">{row.umkm_partners?.business_name ?? 'Mitra'} · {row.umkm_partners?.owner_name ?? ''}</p>
+              {row.umkm_partners?.phone?.trim() ? <a className="btn-secondary" href={(() => {
+                const digits = row.umkm_partners.phone!.replace(/\D/g, '');
+                const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
+                const message = `Halo ${row.umkm_partners?.owner_name ?? ''}, saya Admin KDMP Tukum. Kami menghubungi terkait pengajuan produk ${row.product_name} dari usaha ${row.umkm_partners?.business_name ?? ''}. Terima kasih.`;
+                return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+              })()} target="_blank" rel="noreferrer">Hubungi Mitra via WhatsApp</a> : <small className="pa-meta">Nomor WhatsApp mitra belum tersedia.</small>}
+            </div>}
             <p className="pa-meta">{row.category||'Tanpa kategori'} · Harga diajukan {money.format(Number(row.proposed_base_price))}</p>
             <p className="pa-meta">Halal: {HALAL_LABEL[row.halal_status]}{row.halal_certificate_number? ` · ${row.halal_certificate_number}`:''}</p>
             {row.description && <p className="pa-description">{row.description}</p>}
