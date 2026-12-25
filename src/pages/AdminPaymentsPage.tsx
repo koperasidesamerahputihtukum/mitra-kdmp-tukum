@@ -10,6 +10,7 @@ interface PartnerBalance { partner: UmkmPartner; earned: number; paid: number; r
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat('id-ID');
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
 const methodLabel = (method: string | null) => ({ cash: 'Tunai', transfer: 'Transfer', qris: 'QRIS', other: 'Lainnya' }[method ?? ''] ?? method ?? '—');
 
 export function AdminPaymentsPage() {
@@ -59,6 +60,14 @@ export function AdminPaymentsPage() {
   const totalRemaining = balances.reduce((sum, row) => sum + row.remaining, 0);
   const parsedAmount = Number(amount);
 
+  const printPayment = (payment: Payment) => {
+    const partner = partners.find(entry => entry.id === payment.partner_id);
+    const status = payment.status === 'approved' ? 'Disahkan' : payment.status === 'pending' ? 'Menunggu' : 'Ditolak';
+    const popup = window.open('', '_blank', 'width=900,height=720');
+    if (!popup) { setNotice({type:'error',text:'Jendela cetak diblokir. Izinkan pop-up lalu coba lagi.'}); return; }
+    popup.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bukti '+escapeHtml(payment.payment_number)+'</title><style>*{box-sizing:border-box}body{font:12px Arial;color:#183326;padding:34px}.head{border-bottom:3px solid #16834a;padding-bottom:16px;margin-bottom:22px}.brand{font-size:19px;font-weight:800;color:#126b3c}h1{font-size:21px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.meta div{padding:10px;background:#f3f8f4;border:1px solid #dce9df}.meta b{display:block;color:#607267;font-size:10px;margin-bottom:4px}.amount{text-align:center;padding:22px;background:#f3f8f4;margin:22px 0}.amount strong{display:block;font-size:24px;color:#126b3c;margin-top:8px}.sign{display:grid;grid-template-columns:1fr 1fr;gap:45px;text-align:center;margin-top:45px}.line{border-top:1px solid #6b7d70;margin:50px 18px 7px}.foot{text-align:center;margin-top:30px;color:#718078}@media print{body{padding:12mm}@page{size:A4;margin:10mm}}</style></head><body><div class="head"><div class="brand">KOPERASI DESA MERAH PUTIH TUKUM</div><div>Bukti administrasi pembayaran hak mitra UMKM</div></div><h1>BUKTI PEMBAYARAN MITRA</h1><div class="meta"><div><b>Nomor Pembayaran</b>'+escapeHtml(payment.payment_number)+'</div><div><b>Tanggal</b>'+new Date(payment.payment_date).toLocaleDateString('id-ID')+'</div><div><b>Nama Usaha</b>'+escapeHtml(partner?.business_name||'—')+'</div><div><b>Nama Pemilik</b>'+escapeHtml(partner?.owner_name||'—')+'</div><div><b>Metode</b>'+escapeHtml(methodLabel(payment.payment_method))+'</div><div><b>Status</b>'+status+'</div><div><b>No. Referensi</b>'+escapeHtml(payment.reference_number||'—')+'</div></div><div class="amount">JUMLAH DIBAYARKAN<strong>'+money.format(Number(payment.total_amount||0))+'</strong></div><p><b>Catatan:</b> '+escapeHtml(payment.notes||'Tidak ada catatan.')+'</p><div class="sign"><div>Diterima oleh<div class="line"></div><b>'+escapeHtml(partner?.owner_name||'Mitra UMKM')+'</b></div><div>Dibayarkan oleh<div class="line"></div><b>Petugas KDMP</b></div></div><div class="foot">Dicetak '+new Date().toLocaleString('id-ID')+'</div><script>window.onload=()=>{window.focus();window.print()}</script></body></html>');
+    popup.document.close();
+  };
   const submitPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase || !selected) return;
@@ -129,8 +138,8 @@ export function AdminPaymentsPage() {
     {tab === 'history' && <article className="dashboard-panel">
       <header className="dashboard-panel-header"><div><h3 className="dashboard-panel-title">Riwayat Pembayaran Mitra</h3><p className="dashboard-panel-subtitle">Seluruh pembayaran yang pernah dicatat oleh Admin KDMP.</p></div></header>
       {loading ? <div className="empty-state">Memuat riwayat pembayaran...</div> : payments.length === 0 ? <div className="empty-state"><ClipboardList size={24} className="empty-state-icon"/><p className="empty-state-title">Belum ada pembayaran</p></div> :
-      <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>No. Pembayaran</th><th>Mitra</th><th>Metode</th><th>Status</th><th>No. Referensi</th><th>Catatan</th><th className="text-right">Nominal</th></tr></thead><tbody>
-        {payments.map(payment => <tr key={payment.id}><td>{new Date(payment.payment_date).toLocaleDateString('id-ID')}</td><td>{payment.payment_number}</td><td className="table-cell-primary">{partners.find(p => p.id === payment.partner_id)?.business_name ?? 'Mitra'}</td><td>{methodLabel(payment.payment_method)}</td><td>{payment.status === 'approved' ? 'Disahkan' : payment.status === 'pending' ? 'Menunggu' : 'Ditolak'}</td><td>{payment.reference_number ?? '—'}</td><td>{payment.notes ?? '—'}</td><td className="text-right tabular-nums"><strong>{money.format(Number(payment.total_amount || 0))}</strong></td></tr>)}
+      <div className="table-scroll"><table className="dashboard-table stock-table"><thead><tr><th>Tanggal</th><th>No. Pembayaran</th><th>Mitra</th><th>Metode</th><th>Status</th><th>No. Referensi</th><th>Catatan</th><th className="text-right">Nominal</th><th>Aksi</th></tr></thead><tbody>
+        {payments.map(payment => <tr key={payment.id}><td>{new Date(payment.payment_date).toLocaleDateString('id-ID')}</td><td>{payment.payment_number}</td><td className="table-cell-primary">{partners.find(p => p.id === payment.partner_id)?.business_name ?? 'Mitra'}</td><td>{methodLabel(payment.payment_method)}</td><td>{payment.status === 'approved' ? 'Disahkan' : payment.status === 'pending' ? 'Menunggu' : 'Ditolak'}</td><td>{payment.reference_number ?? '—'}</td><td>{payment.notes ?? '—'}</td><td className="text-right tabular-nums"><strong>{money.format(Number(payment.total_amount || 0))}</strong></td><td><button type="button" className="admin-refresh-btn" onClick={() => printPayment(payment)}>Cetak Bukti</button></td></tr>)}
       </tbody></table></div>}
     </article>}
   </section>;
