@@ -58,7 +58,7 @@ function toPayload(values: ProductFormValues) {
     base_price: basePrice,
     margin_type: values.margin_type,
     margin_value: marginValue,
-    consumer_price: calculateConsumerPrice(basePrice, values.margin_type, marginValue),
+    // consumer_price adalah generated column di Supabase; jangan dikirim saat INSERT/UPDATE.
     updated_at: new Date().toISOString(),
   };
 }
