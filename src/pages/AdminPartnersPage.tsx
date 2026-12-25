@@ -906,7 +906,7 @@ export function AdminPartnersPage({ user }: AdminPartnersPageProps) {
               </div>
 
               <div className="detail-status-actions">
-                {detailPartner.phone && <a className="btn-primary" href={`https://wa.me/${detailPartner.phone.replace(/\\D/g,'').replace(/^0/,'62')}?text=${encodeURIComponent(`Halo ${detailPartner.owner_name}, saya ${adminContact.admin_name} (${adminContact.admin_title}) dari ${adminContact.organization_name}. Kami menghubungi terkait pendaftaran mitra UMKM atas nama usaha ${detailPartner.business_name}. Terima kasih telah mendaftar. Jika ada informasi yang perlu dilengkapi, silakan balas pesan ini.\n\nSalam, ${adminContact.admin_name}`) }`} target="_blank" rel="noreferrer">WhatsApp Mitra</a>}
+                {detailPartner.phone && <a className="btn-primary" href={`https://wa.me/${detailPartner.phone.replace(/\D/g,'').replace(/^0/,'62')}?text=${encodeURIComponent(`Halo ${detailPartner.owner_name}, saya ${adminContact.admin_name} (${adminContact.admin_title}) dari ${adminContact.organization_name}. Kami menghubungi terkait pendaftaran mitra UMKM atas nama usaha ${detailPartner.business_name}. Terima kasih telah mendaftar. Jika ada informasi yang perlu dilengkapi, silakan balas pesan ini.\n\nSalam, ${adminContact.admin_name}`) }`} target="_blank" rel="noreferrer">WhatsApp Mitra</a>}
 
                 {detailPartner.status !== 'active' && (
                   <button
